@@ -1,17 +1,21 @@
-// index.js
-const express = require('express');
-const app = express();
-const port = 3000;
+// // index.js
+// const express = require('express');
+// const app = express();
+// const port = 3000;
 
-// Middleware de base
-app.use(express.json());
+// // Middleware de base
+// app.use(express.json());
 
-// Route GET
-app.get('/', (req, res) => {
-  res.send('Bienvenue sur Express.js !');
-});
+// // Route GET
+// import { PrismaClient } from '@prisma/client';
 
-// Démarrer le serveur
-app.listen(port, () => {
-  console.log(`Serveur lancé sur http://localhost:${port}`);
-});
+// const prisma = new PrismaClient();
+
+// async function main() {
+//   const users = await prisma.User.findMany();
+//   console.log(users);
+// }
+
+// main()
+//   .catch(console.error)
+//   .finally(() => prisma.$disconnect());
