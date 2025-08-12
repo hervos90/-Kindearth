@@ -3,7 +3,6 @@ import { PostCategory } from '../generated/prisma';
 import { PostCategoryDTO } from '../dtos/post-category.dto';
 
 
-
 export class PostCategoryRepository {
 
   async findById(id: number): Promise<PostCategory | null> {

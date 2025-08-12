@@ -1,10 +1,21 @@
 import express from 'express';
 import postCategoryRoutes from './routes/post-category.routes';
+import postTypeRoutes from './routes/post-type.route';
+import countriesRoutes from './routes/country.route'
+import languagesRoutes from './routes/language.route'
+import usersRoutes from './routes/user.route'
+import friendsRoutes from './routes/friend.route'
 
 const app = express();
 app.use(express.json()); // pour lire le body JSON
 
 app.use('/api', postCategoryRoutes); // /api/users
+app.use('/api', postTypeRoutes); 
+app.use('/api', countriesRoutes); 
+app.use('/api', languagesRoutes); 
+app.use('/api', usersRoutes);
+app.use('/api', friendsRoutes);
+
 
 app.listen(3000, () => {
   console.log('Server is running on port 3000');

@@ -43,15 +43,16 @@ model User {
   id                Int         @id @default(autoincrement())
   firstName         String      @map("first_name")
   name              String
-  email             String      @unique
+  email             String       @unique
   password          String
   profilePicture    String?     @map("profile_picture")
   dateOfBirth       DateTime    @map("date_of_birth")
-  gender            String
+  gender            Gender
   registrationDate  DateTime    @default(now()) @map("registration_date")
   country           String
   language          String
   biography         String?
+  status            Boolean
   post              Post[]
   media             Media[]
   comment           Comment[]
@@ -68,6 +69,10 @@ model User {
   updatedAt         DateTime   @default(now()) @map("updated_at")
 }
 
+enum Gender {
+  MALE
+  FEMALE
+}
 
 model Friend {
   id            Int       @id @default(autoincrement())
@@ -75,12 +80,17 @@ model Friend {
   senderId      Int       @map("sender_id")
   receiver      User      @relation("receivedRequests", fields: [receiverId], references: [id])
   receiverId    Int       @map("receiver_id")
-  status        String    // 'pending', 'accepted', 'rejected'
+  status        Status     // 'pending', 'accepted', 'rejected'
   createdAt     DateTime  @default(now())    @map("created_at")    // Date d’envoi
   acceptedAt    DateTime? @default(now())    @map("accepted_at")
   rejectedAt    DateTime? @default(now())    @map("rejected_at")
 }
 
+enum Status {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
 
 
 model Post {
@@ -160,6 +170,7 @@ model Notification {
   createdAt   DateTime  @default(now())   @map("created_at")
   updatedAt   DateTime  @default(now())   @map("updated_at")
 }
+
 
 enum NotificationType {
   NEW_SYSTEM_ENCOURAGEMENT

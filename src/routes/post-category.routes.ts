@@ -13,10 +13,11 @@ const idSchema = z.object({
     }),
 });
 
-router.get('/getPostCategories', getPostCategories);
-router.get('/getPostCategoryById/:id',validationId(idSchema), getPostCategoryById);
-router.put('/updatePostCategories/:id',validationId(idSchema), updatePostCategory);
-router.delete('/deletePostCategories/:id', deletePostCategory);
-router.post('/createPostCategory', createPostCategory);
+
+router.get('/post-categories', getPostCategories);
+router.get('/post-categories/:id', validationId(idSchema), getPostCategoryById);
+router.put('/post-categories/:id', validationId(idSchema), updatePostCategory);
+router.delete('/post-categories/:id', deletePostCategory);
+router.post('/post-categories', createPostCategory);
 
 export default router;
