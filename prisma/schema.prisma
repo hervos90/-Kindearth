@@ -81,9 +81,10 @@ model Friend {
   receiver      User      @relation("receivedRequests", fields: [receiverId], references: [id])
   receiverId    Int       @map("receiver_id")
   status        Status     // 'pending', 'accepted', 'rejected'
-  createdAt     DateTime  @default(now())    @map("created_at")    // Date d’envoi
   acceptedAt    DateTime? @default(now())    @map("accepted_at")
   rejectedAt    DateTime? @default(now())    @map("rejected_at")
+  createdAt     DateTime  @default(now())    @map("created_at")    // Date d’envoi
+  updatedAt     DateTime  @default(now()) @map("updated_at")
 }
 
 enum Status {
@@ -100,7 +101,7 @@ model Post {
   authorId        Int            @map("author_id")
   postType        PostType?      @relation(fields: [postTypeId], references: [id])
   postTypeId      Int?           @map("post_type_id")
-  postCategory        PostCategory?  @relation(fields: [postCategoryId], references: [id])
+  postCategory    PostCategory?  @relation(fields: [postCategoryId], references: [id])
   postCategoryId  Int?           @map("post_category_id")
   media           Media[]
   like            Like[]
