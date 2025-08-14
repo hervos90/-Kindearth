@@ -6,6 +6,7 @@ import languagesRoutes from './routes/language.route'
 import usersRoutes from './routes/user.route'
 import friendsRoutes from './routes/friend.route'
 import postsRoutes from './routes/post.route'
+import messagesRoutes from './routes/message.route'
 
 const app = express();
 app.use(express.json()); // pour lire le body JSON
@@ -17,6 +18,7 @@ app.use('/api', languagesRoutes);
 app.use('/api', usersRoutes);
 app.use('/api', friendsRoutes);
 app.use('/api', postsRoutes);
+app.use('/api', messagesRoutes);
 
 
 app.listen(3000, () => {

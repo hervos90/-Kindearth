@@ -13,11 +13,11 @@ export class FriendRepository {
     return prisma.friend.findMany();
   }
 
-   async update(id: number, data: FriendDTO): Promise<Friend> {
+  async update(id: number, data: FriendDTO): Promise<Friend> {
     return prisma.friend.update({ where: { id }, data });
   }
 
- async create(data: FriendDTO): Promise<Friend> {
+  async create(data: FriendDTO): Promise<Friend> {
     return prisma.friend.create({ data });
   }
 
@@ -25,5 +25,17 @@ export class FriendRepository {
     return prisma.friend.delete({ where: { id }});
   }
 
+
+  async findBySenderIdAndReceiverId(senderId: number, receiverId: number): Promise<Friend | null> {
+    return prisma.friend.findFirst({
+      where: {
+        senderId: senderId,
+        receiverId: receiverId,
+          status: {
+            in: ["ACCEPTED", "REJECTED"]
+          }
+      },
+    })
+  }
 }
 

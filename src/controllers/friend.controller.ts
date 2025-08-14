@@ -19,11 +19,14 @@ export const getFriends = async (req: Request, res: Response) => {
 
 
 export const getFriendById = async (req: Request, res: Response) => {
-  try {
+  try 
+  {
     const id = Number(req.params.id);
     const friends = await friendService.getFriendById(id);
     res.json(friends);
-  } catch (error: any) {
+  } 
+  catch (error: any) 
+  {
     if (error.statusCode === 400) {
       res.status(400).json({ error: error.message });
     } else {
