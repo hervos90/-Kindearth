@@ -2,7 +2,7 @@ import { z } from 'zod';
  
  export const share = z.object({
    userId:            z.int(),
-   shareId:           z.int(),
+   postId:            z.int(),
    targetUserId:      z.int().nullable(),
    message:           z.string().nullable()
  });
