@@ -127,6 +127,12 @@ model Media {
   updatedAt DateTime  @default(now())  @map("updated_at")
 }
 
+enum MediaType {
+  IMAGE
+  VIDEO
+  AUDIO
+  DOCUMENT
+}
 
 model Like {
   id        Int       @id @default(autoincrement())
@@ -154,12 +160,6 @@ model Comment {
   updatedAt   DateTime  @default(now())   @map("updated_at")
 }
 
-enum MediaType {
-  IMAGE
-  VIDEO
-  AUDIO
-  DOCUMENT
-}
 
 
 model Notification {

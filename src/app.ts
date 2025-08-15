@@ -11,6 +11,8 @@ import shareRoutes from './routes/share.route'
 import postViewRoutes from './routes/post-view.route'
 import notificationRoutes from './routes/notification.route'
 import commentRoutes from './routes/comment.route'
+import likeRoutes from './routes/like.route'
+import mediaRoutes from './routes/media.route'
 
 const app = express();
 app.use(express.json()); // pour lire le body JSON
@@ -27,6 +29,8 @@ app.use('/api', shareRoutes);
 app.use('/api', postViewRoutes);
 app.use('/api', notificationRoutes);
 app.use('/api', commentRoutes);
+app.use('/api', likeRoutes);
+app.use('/api', mediaRoutes);
 
 
 app.listen(3000, () => {
