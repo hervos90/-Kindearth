@@ -36,8 +36,7 @@ export const getPostCategoryById = async (req: Request, res: Response) => {
 export const createPostCategory = async (  req: Request<{}, {}, PostCategoryDTO>, // Ici on typpe req.body
   res: Response) => {
   try {
-    const validatedData = postCategory.parse(req.body);
-    const newCategory  = await postCategoryService.createPostCategory(validatedData);
+    const newCategory  = await postCategoryService.createPostCategory(req.body);
     res.status(201).json(newCategory);
   } catch (error: any) {
     if (error.statusCode === 400) {
@@ -49,11 +48,11 @@ export const createPostCategory = async (  req: Request<{}, {}, PostCategoryDTO>
 }
 
 
-export const updatePostCategory = async (req: Request, res: Response) => {
+export const updatePostCategory = async (req: Request<{ id: string }, {}, PostCategoryDTO>, res: Response) => {
   try {
     const id = Number(req.params.id);
     const data = req.body;
-    const postCategory = await postCategoryService.updatePostCategory(id, data);
+    const postCategory = await postCategoryService.updatePostCategory(id, req.body);
     res.status(200).json(postCategory);
   } catch (error: any) {
     if (error.statusCode === 400) {

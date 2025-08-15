@@ -8,6 +8,8 @@ import friendsRoutes from './routes/friend.route'
 import postsRoutes from './routes/post.route'
 import messagesRoutes from './routes/message.route'
 import shareRoutes from './routes/share.route'
+import postViewRoutes from './routes/post-view.route'
+import notificationRoutes from './routes/notification.route'
 
 const app = express();
 app.use(express.json()); // pour lire le body JSON
@@ -21,6 +23,8 @@ app.use('/api', friendsRoutes);
 app.use('/api', postsRoutes);
 app.use('/api', messagesRoutes);
 app.use('/api', shareRoutes);
+app.use('/api', postViewRoutes);
+app.use('/api', notificationRoutes);
 
 
 app.listen(3000, () => {
