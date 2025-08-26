@@ -3,7 +3,7 @@ logs
 *.log
 
 # Build React
-client/build
+build/
 
 
 
@@ -35,16 +35,16 @@ DerivedData
 
 # Android/IntelliJ
 #
-server/build/
-server/.idea
-server/.gradle
+build/
+.idea
+.gradle
 local.properties
 *.iml
 *.hprof
-server/.cxx/
+.cxx/
 *.keystore
 !debug.keystore
-server/.kotlin/
+.kotlin/
 
 # ------------------
 # Node.js / server
@@ -52,9 +52,9 @@ server/.kotlin/
 
 npm-debug.log
 yarn-error.log
-server/node_modules
+node_modules
 # Keep environment variables out of version control
-server/.env
+.env
 server/src/generated/prisma
 
 # fastlane
