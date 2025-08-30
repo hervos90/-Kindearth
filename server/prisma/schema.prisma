@@ -44,7 +44,12 @@ model User {
   firstName         String      @map("first_name")
   name              String
   email             String       @unique
-  password          String
+  password          String?
+  googleId          String?  // login Google
+  is2FAEnabled      Boolean  @default(false)
+  twoFactorCode     String?  // code OTP temporaire
+  twoFactorExpires  DateTime?
+  phone             String?  // pour SMS
   profilePicture    String?     @map("profile_picture")
   dateOfBirth       DateTime    @map("date_of_birth")
   gender            Gender
