@@ -1,12 +1,17 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, TextInput, ScrollView, SafeAreaView, KeyboardAvoidingView, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import axios from 'axios';
 import { COLORS, FONTS, IMAGES } from '../../constants/theme';
 import { useTheme } from '@react-navigation/native';
 import { GlobalStyleSheet } from '../../constants/styleSheet';
 import Button from '../../components/button/Button';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
+import { handleRegister } from '../../api/auth';
+import { LogBox } from 'react-native';
+
+LogBox.ignoreAllLogs(false);
 
 type RegisterScreenProps = StackScreenProps<RootStackParamList, 'Register'>;
 
@@ -22,6 +27,18 @@ const Register = ({ navigation } : RegisterScreenProps) => {
         onFocus2: false,
         onFocus3: false,
     })
+
+    const [userName, setUsername] = React.useState("");
+    const [email, setEmail] = React.useState("");
+    const [password, setPassword] = React.useState("");
+
+    const handleRegisterPress = async () => {
+        const resultRegister =  await  handleRegister({email, userName, password});
+        if('twoFactorRequired' in resultRegister && resultRegister.twoFactorRequired)
+            navigation.navigate("Otp", {
+                    userId: resultRegister.userId,
+                    });  
+    };
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
@@ -73,6 +90,7 @@ const Register = ({ navigation } : RegisterScreenProps) => {
                                 />
 
                                 <TextInput
+                                    value={userName} onChangeText={setUsername}
                                     style={[GlobalStyleSheet.input, { color: colors.title }]}
                                     placeholder='Enter your usename'
                                     placeholderTextColor={colors.placeholder}
@@ -103,6 +121,7 @@ const Register = ({ navigation } : RegisterScreenProps) => {
                                 />
 
                                 <TextInput
+                                    value={email} onChangeText={setEmail}
                                     style={[GlobalStyleSheet.input, { color: colors.title }]}
                                     placeholder='Enter your email'
                                     placeholderTextColor={colors.placeholder}
@@ -133,6 +152,7 @@ const Register = ({ navigation } : RegisterScreenProps) => {
                                 />
 
                                 <TextInput
+                                    value={password} onChangeText={setPassword}
                                     style={[GlobalStyleSheet.input, { color: colors.title }]}
                                     placeholder='Enter your password'
                                     placeholderTextColor={colors.placeholder}
@@ -169,7 +189,7 @@ const Register = ({ navigation } : RegisterScreenProps) => {
                         
                             <View style={{ marginTop: 10 }}>
                                 <Button title="Register"
-                                    onPress={() => navigation.navigate('Login')}
+                                    onPress={() => handleRegisterPress()}
                                 />
                             </View>
 

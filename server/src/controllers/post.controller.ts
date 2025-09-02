@@ -52,7 +52,6 @@ export const createPost = async (  req: Request<{}, {}, PostDTO>, // Ici on typp
 export const updatePost = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
-    const data = req.body;
     const validatedData = post.parse(req.body);
     const newPost = await postService.updatePost(id, validatedData);
     res.status(200).json(newPost);

@@ -31,7 +31,7 @@ const AccordionScreen = () => {
                                 <Text style={{...FONTS.h6,color:colors.title}}>Classic Accordion</Text>
                             </View>
                             <View style={GlobalStyleSheet.cardBody}>
-                                <ClassicAccordion/>
+                                <ClassicAccordion />
                             </View>
                         </View>
                         <View style={[GlobalStyleSheet.card,GlobalStyleSheet.shadow,{backgroundColor:colors.card}]}>

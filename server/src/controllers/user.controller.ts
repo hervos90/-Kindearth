@@ -52,7 +52,6 @@ export const createUser = async (  req: Request<{}, {}, UserDTO>, // Ici on typp
 export const updateUser = async (req: Request, res: Response) => {
   try {
     const id = Number(req.params.id);
-    const data = req.body;
     const validatedData = user.parse(req.body);
     const newUser = await userService.updateUser(id, validatedData);
     res.status(200).json(newUser);

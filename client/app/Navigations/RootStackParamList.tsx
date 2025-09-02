@@ -13,7 +13,7 @@ export type RootStackParamList = {
     Login: undefined;
     Register: undefined;
     Forgot: undefined;
-    Otp: undefined;
+    Otp: { userId: number };
     NewPassword: undefined;
     ChangePassword: undefined;
     Settings: undefined;

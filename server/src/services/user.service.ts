@@ -1,6 +1,7 @@
 import { IUserService } from '../interfaces/user.interface';
 import { UserRepository } from '../repositories/user.repository';
 import { UserDTO } from '../dtos/user.dto';
+import { UserRegisterDTO } from '../dtos/user-register.dto';
 
 
 export class UserService implements IUserService {
@@ -9,12 +10,19 @@ export class UserService implements IUserService {
 
   getUserById = async (id: number) => 
     this.userRepository.findById(id);
+
+  getUserByEmail = async (email: string) => 
+    this.userRepository.findByEmail(email);
+   
    
   createUser = async (data: UserDTO) =>
     this.userRepository.create(data)
 
   updateUser = async (id: number, data: UserDTO) => 
   this.userRepository.update(id, data);
+
+  updateUserRegister = async (id: number, data: UserRegisterDTO) => 
+  this.userRepository.updateRegisterUser(id, data);
    
   getAllUsers = async () => 
     this.userRepository.getAllUsers();

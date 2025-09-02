@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, TouchableOpacity, TextInput, ScrollView, SafeAreaView, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, Image, TouchableOpacity, TextInput, ScrollView, SafeAreaView, KeyboardAvoidingView, StyleSheet , Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, FONTS, IMAGES, SIZES } from '../../constants/theme';
 import { useTheme } from '@react-navigation/native';
@@ -8,11 +8,13 @@ import Button from '../../components/button/Button';
 import OTPTextInput from 'react-native-otp-textinput';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
+import { handleVerify2factor} from '../../api/auth';
 
 type OtpScreenProps = StackScreenProps<RootStackParamList, 'Otp'>;
 
-const Otp = ({ navigation } : OtpScreenProps) => {
-
+const Otp = ({ navigation, route } : OtpScreenProps) => {
+    const [error, setError] = React.useState("");
+    const { userId } = route.params;
     const theme = useTheme();
     const { colors } : {colors : any} = theme;
 
@@ -23,6 +25,29 @@ const Otp = ({ navigation } : OtpScreenProps) => {
         onFocus2: false
     })
 
+    const [twoFactorCode, setTwoFactorCode] = React.useState("");
+
+    // Création de la référence vers le composant OTP
+    const otpRef = React.useRef<OTPTextInput>(null);
+      const handleClearOtp = () => {
+        setTwoFactorCode(""); // reset state
+        otpRef.current?.clear(); // efface le champ OTP
+    };
+
+     const handleVerify2factorPress = async () => {
+        const resultVerify2Factor =  await  handleVerify2factor({userId, twoFactorCode});
+        if ('error' in resultVerify2Factor &&  resultVerify2Factor.error) {
+            handleClearOtp();
+            setError(resultVerify2Factor.error); // affiche l'erreur     
+        } else {
+        setError("");
+            navigation.navigate("Home");
+            handleClearOtp();
+        }
+        // if('token' in resultVerify2Factor && resultVerify2Factor.token)
+        //     navigation.navigate("Home");  
+    };
+    
     return (
         <SafeAreaView style={{ flex: 1 }}>
         <KeyboardAvoidingView
@@ -54,6 +79,11 @@ const Otp = ({ navigation } : OtpScreenProps) => {
                         
                         <View style={{alignItems:'center',marginBottom:20}}>
                             <OTPTextInput 
+                                ref={otpRef}
+                                handleTextChange={(code: string) => {
+                                    setTwoFactorCode(code),
+                                    setError("")
+                                }} 
                                 tintColor={colors.background}
                                 inputCount={4}
                                 textInputStyle={{
@@ -64,13 +94,12 @@ const Otp = ({ navigation } : OtpScreenProps) => {
                                     backgroundColor:colors.input,
                                     //color:colors.title,
                                 }}
-                                
                             />
                         </View> 
-
+                        {error ? <Text style={styles.errorText}>{error}</Text> : null}
                         <View style={{ marginTop: 10 }}>
                             <Button title="Next"
-                                onPress={() => navigation.navigate('ChangePassword')}
+                                onPress={() => handleVerify2factorPress()}
                             />
                         </View>
 
@@ -92,4 +121,10 @@ const Otp = ({ navigation } : OtpScreenProps) => {
     );
 };
 
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: "center", padding: 20 },
+  input: { borderWidth: 1, borderColor: "#ccc", padding: 10, marginBottom: 8, borderRadius: 6 },
+  inputError: { borderColor: "red" },
+  errorText: { color: "red", fontSize: 14, marginBottom: 10 },
+});
 export default Otp;

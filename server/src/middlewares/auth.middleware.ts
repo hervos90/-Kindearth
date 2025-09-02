@@ -1,31 +1,17 @@
 import { Request, Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
+import passport from "passport";
+import {  userJWT, UserJWTDTO } from '../dtos/user-jwt-strategy.dto';
 
-interface JwtPayload {
-  id: number;
-  email: string;
-  iat?: number;
-  exp?: number;
-}
-
-export const authenticateJWT = (req: Request, res: Response, next: NextFunction) => {
-  const authHeader = req.headers.authorization;
-
-  if (!authHeader) {
-    return res.status(401).json({ message: "Token manquant" });
-  }
-
-  const token = authHeader.split(" ")[1]; // "Bearer <token>"
-
-  jwt.verify(token, process.env.JWT_SECRET as string, (err, decoded) => {
-    if (err) return res.status(403).json({ message: "Token invalide" });
-
-    // Type assertion pour le payload
-    const payload = decoded as JwtPayload;
-
-    // Ajoute le payload à req.user
-    req.user = { id: payload.id, email: payload.email };
-
-    next();
-  });
+export const jwtAuth = (req: Request, res: Response, next: NextFunction) => {
+  passport.authenticate(
+    "jwt",
+    { session: false },
+    (err: Error | null, user: UserJWTDTO, info: any) => { // 👈 Typage explicite
+      if (err) return next(err);
+      if (!user) return res.status(401).json({ message: "Token invalide ou expiré" });
+      req.user = user;
+      next();
+    }
+  )(req, res, next);
 };
+ 

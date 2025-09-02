@@ -41,8 +41,9 @@ model PostCategory {
 
 model User {
   id                Int         @id @default(autoincrement())
-  firstName         String      @map("first_name")
-  name              String
+  firstName         String?      @map("first_name")
+  name              String?
+  userName          String       @unique @map("user_name")
   email             String       @unique
   password          String?
   googleId          String?  // login Google
@@ -51,8 +52,8 @@ model User {
   twoFactorExpires  DateTime?
   phone             String?  // pour SMS
   profilePicture    String?     @map("profile_picture")
-  dateOfBirth       DateTime    @map("date_of_birth")
-  gender            Gender
+  dateOfBirth       DateTime?   @map("date_of_birth")
+  gender            Gender?
   registrationDate  DateTime    @default(now()) @map("registration_date")
   country           String
   language          String
