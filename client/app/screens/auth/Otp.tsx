@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, Image, TouchableOpacity, TextInput, ScrollView, SafeAreaView, KeyboardAvoidingView, StyleSheet , Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { COLORS, FONTS, IMAGES, SIZES } from '../../constants/theme';
@@ -9,16 +9,22 @@ import OTPTextInput from 'react-native-otp-textinput';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
 import { handleVerify2factor} from '../../api/auth';
+import Loader from '../../components/Custom/loader';
+import { useDispatch, useSelector } from "react-redux";
+import {RootState} from '../../store'
+import {otpRequired} from '../../../features/auth/authAPI'
+import { setError } from "../../../features/auth/authSlice";
 
 type OtpScreenProps = StackScreenProps<RootStackParamList, 'Otp'>;
 
 const Otp = ({ navigation, route } : OtpScreenProps) => {
-    const [error, setError] = React.useState("");
+    // const [error, setError] = React.useState("");
     const { userId } = route.params;
     const theme = useTheme();
     const { colors } : {colors : any} = theme;
 
     const [show, setshow] = React.useState(true);
+    // const [loading, setLoading] = React.useState(false);
 
     const [inputFocus, setFocus] = React.useState({
         onFocus1: false,
@@ -34,22 +40,39 @@ const Otp = ({ navigation, route } : OtpScreenProps) => {
         otpRef.current?.clear(); // efface le champ OTP
     };
 
-     const handleVerify2factorPress = async () => {
-        const resultVerify2Factor =  await  handleVerify2factor({userId, twoFactorCode});
-        if ('error' in resultVerify2Factor &&  resultVerify2Factor.error) {
-            handleClearOtp();
-            setError(resultVerify2Factor.error); // affiche l'erreur     
-        } else {
-        setError("");
-            navigation.navigate("Home");
+    //récupération par le store des propriétés définies dans le slice 
+    const { loading, error, token } = useSelector((state: RootState) => state.auth);
+    const dispatch = useDispatch();
+    
+    const handleOtpRequired = async () => {
+        await  otpRequired(userId, twoFactorCode);
+    };
+
+
+    useEffect(() => {
+        if (token != null) {
+           navigation.reset({
+                index: 0,
+                routes: [{ name: 'DrawerNavigation', params: { screen: 'Home' } }],
+            });
+        }           
+    }, [token, navigation]);
+    
+   useEffect(() => {
+        if (twoFactorCode.length > 0 && error) {
+            dispatch(setError(null));
+        }
+    }, [twoFactorCode]);
+    
+    useEffect(() => {
+        if (error) {
             handleClearOtp();
         }
-        // if('token' in resultVerify2Factor && resultVerify2Factor.token)
-        //     navigation.navigate("Home");  
-    };
-    
+        }, [error]);
+
     return (
         <SafeAreaView style={{ flex: 1 }}>
+            <Loader loading={loading} />
         <KeyboardAvoidingView
           style={{flex: 1}}
           //behavior={Platform.OS === 'ios' ? 'padding' : ''}
@@ -81,8 +104,7 @@ const Otp = ({ navigation, route } : OtpScreenProps) => {
                             <OTPTextInput 
                                 ref={otpRef}
                                 handleTextChange={(code: string) => {
-                                    setTwoFactorCode(code),
-                                    setError("")
+                                    setTwoFactorCode(code)
                                 }} 
                                 tintColor={colors.background}
                                 inputCount={4}
@@ -96,10 +118,10 @@ const Otp = ({ navigation, route } : OtpScreenProps) => {
                                 }}
                             />
                         </View> 
-                        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+                        {error ?  <Text style={styles.errorText}>{error}</Text> : null}
                         <View style={{ marginTop: 10 }}>
                             <Button title="Next"
-                                onPress={() => handleVerify2factorPress()}
+                                onPress={() => handleOtpRequired()}
                             />
                         </View>
 

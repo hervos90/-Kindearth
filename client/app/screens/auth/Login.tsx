@@ -7,6 +7,8 @@ import { GlobalStyleSheet } from '../../constants/styleSheet';
 import Button from '../../components/button/Button';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
+import { handleLogin } from '../../api/auth';
+import Loader from '../../components/Custom/loader';
 
 type LoginScreenProps = StackScreenProps<RootStackParamList, 'Login'>;
 
@@ -26,6 +28,7 @@ const Login = ({ navigation } : LoginScreenProps) => {
   const LoginButton = () => {
     setLoading(true);
   }
+  
   useEffect(() => {
     if (loading) {
       navigation.navigate('DrawerNavigation', {screen : 'Home'})
@@ -36,26 +39,23 @@ const Login = ({ navigation } : LoginScreenProps) => {
     setLoading(false);
   })
 
+
+      const [userName, setUsername] = React.useState("");
+      const [email, setEmail] = React.useState("");
+      const [password, setPassword] = React.useState("");
+  
+      // const handleRegisterPress = async () => {
+      //     const result =  await  handleLogin({email, userName, password});
+      //     if('token' in result && result.token)
+      //         navigation.navigate("Otp", {
+      //                 userId: resultRegister.userId,
+      //                 });  
+      // };
+
+
   return (
     <>
-    {loading &&
-        <View
-          style={{
-            backgroundColor: 'rgba(0,0,0,.5)',
-            alignItems: 'center',
-            justifyContent: 'center',
-            position: 'absolute',
-            zIndex: 9,
-            width: '100%',
-            height:'100%',
-          }}
-        >
-          <ActivityIndicator
-            size={'large'}
-            color={COLORS.white}
-          />
-        </View>
-      }
+    <Loader loading={loading} />
     <SafeAreaView style={{ flex: 1 }}>
       <KeyboardAvoidingView
           style={{flex: 1}}

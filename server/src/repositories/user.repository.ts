@@ -2,6 +2,7 @@ import prisma from '../database/prisma';
 import { User } from '../generated/prisma';
 import { UserDTO } from '../dtos/user.dto';
 import { UserRegisterDTO } from '../dtos/user-register.dto';
+import { UserOtpDTO } from '../dtos/user-otp.dto';
 
 
 export class UserRepository {
@@ -24,6 +25,10 @@ export class UserRepository {
   }
 
   async updateRegisterUser(id: number, data: UserRegisterDTO): Promise<User> {
+    return prisma.user.update({ where: { id }, data });
+  }
+
+    async updateUserOtp(id: number, data: UserOtpDTO): Promise<User> {
     return prisma.user.update({ where: { id }, data });
   }
  async create(data: UserDTO): Promise<User> {

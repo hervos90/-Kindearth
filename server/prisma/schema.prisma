@@ -41,16 +41,16 @@ model PostCategory {
 
 model User {
   id                Int         @id @default(autoincrement())
-  firstName         String?      @map("first_name")
+  firstName         String?     @map("first_name")
   name              String?
-  userName          String       @unique @map("user_name")
-  email             String       @unique
+  userName          String      @unique @map("user_name")
+  email             String      @unique
   password          String?
-  googleId          String?  // login Google
-  is2FAEnabled      Boolean  @default(false)
-  twoFactorCode     String?  // code OTP temporaire
+  googleId          String?     // login Google
+  is2FAEnabled      Boolean     @default(false)
+  twoFactorCode     String?     // code OTP temporaire
   twoFactorExpires  DateTime?
-  phone             String?  // pour SMS
+  phone             String?     // pour SMS
   profilePicture    String?     @map("profile_picture")
   dateOfBirth       DateTime?   @map("date_of_birth")
   gender            Gender?
@@ -58,7 +58,8 @@ model User {
   country           String
   language          String
   biography         String?
-  status            Boolean
+  isEmailVerified   Boolean     @default(false)
+  isEnable          Boolean     @default(false)
   post              Post[]
   media             Media[]
   comment           Comment[]

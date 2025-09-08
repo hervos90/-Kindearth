@@ -7,19 +7,19 @@ const emailSchema = z.string().email({
 });
 
 export const user = z.object({
-  firstName:         z.string().optional(),
+  firstName:         z.string().nullable().optional(),
   userName:          z.string(),
-  name:              z.string().optional(),
+  name:              z.string().nullable().optional(),
   email:             emailSchema,
-  password:          z.string().optional(),
-  profilePicture:    z.string().optional(),
+  password:          z.string().nullable().optional(),
+  profilePicture:    z.string().nullable().optional(),
   dateOfBirth:       z.string()
                        .refine(val => /^\d{4}-\d{2}-\d{2}$/.test(val), { message: "Date de naissance invalide, format attendu YYYY-MM-DD" })
                        .transform(val => new Date(val)).optional(),
   registrationDate:  z.string()
                        .refine(val => !isNaN(Date.parse(val)), { message: "Date d'inscription invalide" })
                        .transform(val => new Date(val)),
-  gender:            genderEnum.optional(),
+  gender:            genderEnum.nullable().optional(),
   country:           z.string(),
   language:          z.string(),
   biography:         z.string().optional(),
@@ -29,7 +29,8 @@ export const user = z.object({
   twoFactorExpires:  z.string()
                        .refine(val => !isNaN(Date.parse(val)))
                        .transform(val => new Date(val)),
-  status:            z.boolean(),
+  isEnable:            z.boolean(),
+  isEmailVerified:            z.boolean(),
 });
 
 

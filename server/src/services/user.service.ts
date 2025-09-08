@@ -2,6 +2,7 @@ import { IUserService } from '../interfaces/user.interface';
 import { UserRepository } from '../repositories/user.repository';
 import { UserDTO } from '../dtos/user.dto';
 import { UserRegisterDTO } from '../dtos/user-register.dto';
+import { UserOtpDTO } from '../dtos/user-otp.dto';
 
 
 export class UserService implements IUserService {
@@ -23,6 +24,9 @@ export class UserService implements IUserService {
 
   updateUserRegister = async (id: number, data: UserRegisterDTO) => 
   this.userRepository.updateRegisterUser(id, data);
+
+  updateUserOtp = async (id: number, data: UserOtpDTO) => 
+  this.userRepository.updateUserOtp(id, data);
    
   getAllUsers = async () => 
     this.userRepository.getAllUsers();

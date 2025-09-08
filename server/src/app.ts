@@ -14,7 +14,7 @@ import notificationRoutes from './routes/notification.route'
 import commentRoutes from './routes/comment.route'
 import likeRoutes from './routes/like.route'
 import mediaRoutes from './routes/media.route'
-import verify2Factor from './routes/auth.route';
+import otpRequired from './routes/auth.route';
 import login from './routes/auth.route';
 import register from './routes/auth.route';
 import cors from "cors";
@@ -44,7 +44,7 @@ app.use('/api', mediaRoutes);
 
 //-------les routes auth------------
 app.use('/api', login);
-app.use('/api', verify2Factor);
+app.use('/api', otpRequired);
 app.use('/api', register);
 
 

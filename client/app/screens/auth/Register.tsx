@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, Image, TouchableOpacity, TextInput, ScrollView, SafeAreaView, KeyboardAvoidingView, Platform } from 'react-native';
+import { useEffect, useState } from 'react'; 
+import { View, Text, Image, TouchableOpacity, TextInput, ScrollView, SafeAreaView, KeyboardAvoidingView, StyleSheet, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import axios from 'axios';
 import { COLORS, FONTS, IMAGES } from '../../constants/theme';
@@ -8,7 +8,12 @@ import { GlobalStyleSheet } from '../../constants/styleSheet';
 import Button from '../../components/button/Button';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
-import { handleRegister } from '../../api/auth';
+import { useDispatch, useSelector } from "react-redux";
+import Loader from '../../components/Custom/loader';
+// import { handleRegister } from '../../api/auth';
+import {RootState} from '../../store'
+import {register} from '../../../features/auth/authAPI'
+import { setError } from "../../../features/auth/authSlice";
 import { LogBox } from 'react-native';
 
 LogBox.ignoreAllLogs(false);
@@ -16,32 +21,41 @@ LogBox.ignoreAllLogs(false);
 type RegisterScreenProps = StackScreenProps<RootStackParamList, 'Register'>;
 
 const Register = ({ navigation } : RegisterScreenProps) => {
-
+    // const [error, setError] = React.useState("");
     const theme = useTheme();
     const { colors } : {colors : any} = theme;
 
-    const [show, setshow] = React.useState(true);
+    const [show, setshow] = useState(true);
 
-    const [inputFocus, setFocus] = React.useState({
+    const [inputFocus, setFocus] = useState({
         onFocus1: false,
         onFocus2: false,
         onFocus3: false,
     })
 
-    const [userName, setUsername] = React.useState("");
-    const [email, setEmail] = React.useState("");
-    const [password, setPassword] = React.useState("");
+    //récupération par le store des propriétés définies dans le slice 
+    const { userId, otpRequired, loading, error, token } = useSelector((state: RootState) => state.auth);
+    const dispatch = useDispatch();
+    //création des propriétés des paramètres de création de compte
+    const [userName, setUsername] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
 
     const handleRegisterPress = async () => {
-        const resultRegister =  await  handleRegister({email, userName, password});
-        if('twoFactorRequired' in resultRegister && resultRegister.twoFactorRequired)
-            navigation.navigate("Otp", {
-                    userId: resultRegister.userId,
-                    });  
+        await register(userName, email, password);
     };
+
+    useEffect(() => {
+        
+        if (otpRequired && userId != null) {
+            navigation.navigate("Otp", { userId });
+            // navigation.navigate("Otp", { userId: userId }); 
+        }
+    }, [otpRequired, userId, navigation]);
 
     return (
         <SafeAreaView style={{ flex: 1 }}>
+            <Loader loading={loading} />
             <KeyboardAvoidingView
             style={{flex: 1}}
             //behavior={Platform.OS === 'ios' ? 'padding' : ''}
@@ -68,6 +82,7 @@ const Register = ({ navigation } : RegisterScreenProps) => {
                             <Text style={GlobalStyleSheet.forndescription}>Please enter your credentials to access your account and detail</Text>
                         </View>
                         <View style={[GlobalStyleSheet.loginarea, { backgroundColor: colors.card }]}>
+                            {error ? <Text style={styles.errorText}>{error}</Text> : null}
                             <Text style={[GlobalStyleSheet.inputlable, { color: colors.title }]}>Usename</Text>
                             <View
                                 style={[
@@ -186,10 +201,13 @@ const Register = ({ navigation } : RegisterScreenProps) => {
                                     />
                                 </TouchableOpacity>
                             </View>
-                        
+                            
                             <View style={{ marginTop: 10 }}>
                                 <Button title="Register"
-                                    onPress={() => handleRegisterPress()}
+                                     onPress={() => {
+                                    handleRegisterPress()
+                                    dispatch(setError(null))
+                                }}
                                 />
                             </View>
 
@@ -209,6 +227,11 @@ const Register = ({ navigation } : RegisterScreenProps) => {
             </KeyboardAvoidingView>
         </SafeAreaView>
     );
-};
+};const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: "center", padding: 20 },
+  input: { borderWidth: 1, borderColor: "#ccc", padding: 10, marginBottom: 8, borderRadius: 6 },
+  inputError: { borderColor: "red" },
+  errorText: { color: "red", fontSize: 14, marginBottom: 10 },
+});
 
 export default Register;
