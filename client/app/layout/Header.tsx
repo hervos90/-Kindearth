@@ -8,7 +8,7 @@ import { useTheme } from '@react-navigation/native';
 const Header = (props:any) => {
 
     const navigation = useNavigation<any>();
-    const { title, onPress, next, transparent, post, share, more, sheetRef, share2, homepage, save } = props;
+    const { title, clicPost, onPostPress, next, transparent, post, share, more, sheetRef, share2, homepage, save } = props;
 
     const theme = useTheme();
     const { colors } : {colors : any} = theme;
@@ -61,12 +61,12 @@ const Header = (props:any) => {
             {post == true
                 ?
                 <TouchableOpacity
-                    onPress={() => {
-
-                        homepage == false ? 
-                            
-                            navigation.navigate('Profile')
-                            :
+                    onPress={async () => {
+                        const success = await onPostPress();
+                        if(success)
+                            //  ? 
+                            // navigation.navigate('Profile')
+                            // :
                             navigation.navigate('DrawerNavigation', {screen : 'Home'})
                     
                     }}

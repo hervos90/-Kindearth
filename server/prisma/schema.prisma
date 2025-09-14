@@ -14,18 +14,19 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+//Booster, Emotion, Gratitude
+//model PostType {
+//  id        Int       @id @default(autoincrement())
+//  code      String    @unique 
+//  name      String    @unique 
+//  post      Post[]
+//  createdAt DateTime  @default(now()) @map("created_at")
+//  updatedAt DateTime  @default(now()) @map("updated_at")
 
-model PostType {
-  id        Int       @id @default(autoincrement())
-  code      String    @unique 
-  name      String    @unique 
-  post      Post[]
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @default(now()) @map("updated_at")
+//  @@map("post_types") 
+//}
 
-  @@map("post_types") 
-}
-
+//Chretien, Motivation, Entrepreunariat, Parole valorisantes, 
 model PostCategory {
   id        Int       @id @default(autoincrement())
   code      String    @unique 
@@ -104,10 +105,11 @@ enum Status {
 model Post {
   id              Int            @id @default(autoincrement())
   content         String?
+  mode            Mode           //en mode texte uniquement ou avec des images
+  backgroundColor String?        @map("background_color")//couleur de fond pour les posts en mode texte
   author          User           @relation(fields: [authorId], references: [id])
   authorId        Int            @map("author_id")
-  postType        PostType?      @relation(fields: [postTypeId], references: [id])
-  postTypeId      Int?           @map("post_type_id")
+  postType        PostType       @map("post_type")
   postCategory    PostCategory?  @relation(fields: [postCategoryId], references: [id])
   postCategoryId  Int?           @map("post_category_id")
   media           Media[]
@@ -119,6 +121,17 @@ model Post {
   updatedAt       DateTime        @default(now())  @map("updated_at")
 }
 
+enum PostType {
+  BOOSTER
+  EMOTION
+  GRATITUDE
+  CHRISTIAN
+}
+
+enum Mode {
+  TEXT
+  MEDIA
+}
 
 model Media {
   id        Int       @id @default(autoincrement())

@@ -73,6 +73,19 @@ export const otpRequired = async (userId: number, twoFactorCode: string) => {
 };
 
 
+// api/auth.ts
+export const verifyToken = async (token: string) => {
+  try {
+    const response = await axios.get(`${API_URL}/verify-token`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    return response.data.valid; // true ou false
+  } catch (err) {
+    return false;
+  }
+};
+
+
 
 export const loadTokenFromKeychain = async () => {
   const credentials = await Keychain.getGenericPassword();

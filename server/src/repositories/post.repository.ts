@@ -10,7 +10,25 @@ export class PostRepository {
   }
 
   getAllPosts = async () => {
-    return prisma.post.findMany();
+    return prisma.post.findMany({
+      include: {
+        author: {
+          select: { userName: true },
+        },
+        _count: {
+          select: {
+            comment: true,
+            like: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+
+
+
   }
 
    async update(id: number, data: PostDTO): Promise<Post> {

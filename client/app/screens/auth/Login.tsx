@@ -44,13 +44,21 @@ const Login = ({ navigation } : LoginScreenProps) => {
       const [email, setEmail] = React.useState("");
       const [password, setPassword] = React.useState("");
   
-      // const handleRegisterPress = async () => {
-      //     const result =  await  handleLogin({email, userName, password});
-      //     if('token' in result && result.token)
-      //         navigation.navigate("Otp", {
-      //                 userId: resultRegister.userId,
-      //                 });  
-      // };
+//      const handleLogin = async () => {
+//   const token = await login(email, password);
+
+//   if (token) {
+//     const isValid = await verifyToken(token); // vérification backend
+//     if (isValid) {
+//       navigation.reset({
+//         index: 0,
+//         routes: [{ name: 'DrawerNavigation', params: { screen: 'Home' } }],
+//       });
+//     } else {
+//       store.dispatch(setError("Token invalide"));
+//     }
+//   }
+// };
 
 
   return (

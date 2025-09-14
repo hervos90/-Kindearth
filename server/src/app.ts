@@ -1,7 +1,6 @@
 import express from 'express';
 import passport from "./config/passport";
 import postCategoryRoutes from './routes/post-category.routes';
-import postTypeRoutes from './routes/post-type.route';
 import countriesRoutes from './routes/country.route'
 import languagesRoutes from './routes/language.route'
 import usersRoutes from './routes/user.route'
@@ -28,7 +27,6 @@ app.use(express.json()); // pour lire le body JSON
 app.use(passport.initialize());
 
 app.use('/api', postCategoryRoutes); // /api/users
-app.use('/api', postTypeRoutes); 
 app.use('/api', countriesRoutes); 
 app.use('/api', languagesRoutes); 
 app.use('/api', usersRoutes);

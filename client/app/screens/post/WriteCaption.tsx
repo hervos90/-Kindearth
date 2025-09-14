@@ -6,6 +6,11 @@ import Header from '../../layout/Header';
 import { FONTS, COLORS, IMAGES } from '../../constants/theme';
 import { TextInput } from 'react-native-gesture-handler';
 import { GlobalStyleSheet } from '../../constants/styleSheet';
+import { RadioButton } from 'react-native-paper';
+import Loader from '../../components/Custom/loader';
+import { useCreatePostMutation } from "../../../features/posts/postApi";
+import { useDispatch } from "react-redux";
+import { setLastCreatedPost } from "../../../features/posts/postSlice";
 
 const ColoesData = [
     {
@@ -30,24 +35,55 @@ const ColoesData = [
     },
 ];
 
+
+
 const WriteCaption = () => {
 
+    // récupération des élements du post
     const [color, setcolor] = React.useState<any>(COLORS.primary);
-
+    const [postType, setChecked] = React.useState('BOOSTER');
+    const [content, setContent] = React.useState('');
+    const [mode, setMode] = React.useState('TEXT');
+    // const [createPost] = useCreatePostMutation();
+    const [createPost, { isLoading, isSuccess }] = useCreatePostMutation();
+    const dispatch = useDispatch();
     const theme = useTheme();
     const { colors } : {colors : any} = theme;
+
+    []
+
+    const handleCreatePost = async () => {
+        
+        try 
+        {
+            console.log(postType);
+            const newPost = await createPost({ backgroundColor: color, postType, mode, content }).unwrap();
+            console.log(newPost);
+            dispatch(setLastCreatedPost(newPost));
+            setContent("");
+            return true;
+        }  
+        catch (err: any)
+        {
+            console.error("Erreur création post :", err?.data ?? err);
+            return false;
+        }
+        
+    };
+
 
   return (
     <SafeAreaView style={{backgroundColor:colors.card,flex:1}}>
           <Header
               title="Write Caption"
               post={true}
-              homepage={true}
+              onPostPress={handleCreatePost}
           />
         <KeyboardAvoidingView
           style={{flex: 1}}
           //behavior={Platform.OS === 'ios' ? 'padding' : ''}
         >
+            <Loader loading={isLoading} />
               <View style={{
                   width: '100%',
                   flex:1,
@@ -57,12 +93,45 @@ const WriteCaption = () => {
               }}>
                   <TextInput
                       multiline
+                      value={content} onChangeText={setContent}
                       placeholderTextColor={'rgba(255,255,255,.5)'}
                       placeholder='Write a Caption'
                       style={{ ...FONTS.h3,textAlignVertical:'center',color: '#fff', width: '100%', height: '100%', textAlign: 'center', paddingHorizontal: 20}}
                   />
               </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: 'rgba(0, 0, 0, 0.10)', paddingVertical: 10, paddingLeft: 15, marginBottom: 10, marginLeft: 10}}>
+             <RadioButton.Android
+                value="BOOSTER"
+                status={ postType === 'BOOSTER' ? 'checked' : 'unchecked' }
+                onPress={() => setChecked('BOOSTER')}
+                 color="#6200ee"
+                    uncheckedColor="#aaa"
+                    // taille du cercle
+                />
+                <Text style={{ marginRight: 15}}>Booster</Text>
+                <RadioButton.Android
+                value="EMOTION"
+                status={ postType === 'EMOTION' ? 'checked' : 'unchecked' }
+                onPress={() => setChecked('EMOTION')}
+                color="#6200ee"
+                    uncheckedColor="#aaa"
+                    // taille du cercle
+                />
+                <Text style={{ marginRight: 15}}>Emotion</Text>
+                <RadioButton.Android
+                value="GRATITUDE"
+                status={ postType === 'GRATITUDE' ? 'checked' : 'unchecked' }
+                onPress={() => setChecked('GRATITUDE')}
+                color="#6200ee"
+                uncheckedColor="#aaa"
+                    // taille du cercle
+                    
+                />
+                <Text style={{ marginRight: 15}}>Gratitude</Text>
+
+          </View>
           <Text style={[GlobalStyleSheet.headerstyle, { ...FONTS.fontMedium, ...FONTS.h5,paddingVertical: 10, paddingLeft: 15, marginBottom: 10, backgroundColor:colors.card,borderBottomColor:colors.border,color:colors.title }]}>Colors</Text>
+
           <View style={[GlobalStyleSheet.flexaling,{paddingHorizontal:15,paddingBottom:30}]}>
             {ColoesData.map((data,index) => {
                 return (

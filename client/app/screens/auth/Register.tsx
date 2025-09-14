@@ -204,10 +204,10 @@ const Register = ({ navigation } : RegisterScreenProps) => {
                             
                             <View style={{ marginTop: 10 }}>
                                 <Button title="Register"
-                                     onPress={() => {
-                                    handleRegisterPress()
-                                    dispatch(setError(null))
-                                }}
+                                    onPress={() => {
+                                        handleRegisterPress()
+                                        dispatch(setError(null))
+                                    }}
                                 />
                             </View>
 

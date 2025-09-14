@@ -1,12 +1,15 @@
 import { Request, Response } from 'express';
 import { PostService } from '../services/post.service';
 import {  post, PostDTO } from '../dtos/post.dto';
+import { PostType } from '../generated/prisma';
 
 
 const postService = new PostService();
 export const getPosts = async (req: Request, res: Response) => {
   try {
+    console.log("posts");
     const posts = await postService.getAllPosts();
+    console.log(posts);
     res.json(posts);
   } catch (error: any) {
     if (error.statusCode === 400) {
@@ -36,8 +39,23 @@ export const getPostById = async (req: Request, res: Response) => {
 export const createPost = async (  req: Request<{}, {}, PostDTO>, // Ici on typpe req.body
   res: Response) => {
   try {
-    const validatedData = post.parse(req.body);
-    const newType  = await postService.createPost(validatedData);
+
+    
+    const validatedData = { 
+        content :req.body.content,
+        authorId: 39,
+        postType:req.body.postType,
+        mode:req.body.mode,
+        backgroundColor: req.body.backgroundColor,
+        postCategoryId: null
+      };
+
+
+
+
+    console.log(validatedData);
+    const newType  = await postService.createPost(post.parse(validatedData));
+    console.log(newType);
     res.status(201).json(newType);
   } catch (error: any) {
     if (error.statusCode === 400) {

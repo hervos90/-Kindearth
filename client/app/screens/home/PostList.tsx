@@ -1,7 +1,11 @@
-import React, { useRef, useState, forwardRef, useImperativeHandle } from 'react';
+import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react';
 import { View } from 'react-native';
 import PostCard from '../../components/PostCard';
 import { IMAGES, SIZES, VIDEO } from '../../constants/theme';
+import { useGetPostsQuery } from "../../../features/posts/postApi";
+import { formatDistanceToNow } from 'date-fns'
+import { fr } from 'date-fns/locale'
+import { getPost } from "../../../features/posts/postTypes";
 
 const postList = [
     {
@@ -145,6 +149,15 @@ const postList = [
         postimage: [
             {
                 image: IMAGES.storypic11,
+                
+            },
+            {
+                image: IMAGES.storypic11,
+                
+            },
+            {
+                image: IMAGES.storypic11,
+                
             }
         ],
         like: "130",
@@ -187,10 +200,21 @@ const postList = [
     },
 ];
 
+
+
 const PostList = (props:any, ref:any) => {
 
     const [visibleBoxes, setVisibleBoxes] = useState<any>([]);
+    const { data: ListPost, isLoading, isError } = useGetPostsQuery()
 
+    console.log(ListPost);
+
+    // useEffect(() => {
+    //    const test =  useGetPostsQuery(); 
+    //     console.log(test);
+    // }, []); 
+
+     
     useImperativeHandle(ref, () => ({
         handleScroll: (e:any) => { handleScroll(e) }
     }))
@@ -225,29 +249,65 @@ const PostList = (props:any, ref:any) => {
     };
 
     return (
+
+        // <View>
+        //     {postList.map((postList:any, _) => {
+        //         return (
+        //             <View
+        //                 key={postList.id}
+        //                 onLayout={handleBoxLayout(postList.id)}
+        //             >
+        //                 <PostCard
+        //                     id={postList.id}
+        //                     name={postList.name}
+        //                     profileimage={postList.image}
+        //                     date={postList.date}
+        //                     posdtimage={postList.postimage}
+        //                     like={postList.like}
+        //                     comment={postList.comment}
+        //                     posttitle={postList.posttitle}
+        //                     posttag={postList.posttag}
+        //                     sheetRef={props.sheetRef}
+        //                     optionSheet={props.optionSheet}
+        //                     hasStory={postList.hasStory}
+        //                     reelsvideo={postList.reelsvideo}
+        //                     caption={postList.caption}
+        //                     background={postList.background}
+        //                     visibleBoxes={visibleBoxes}
+        //                 />
+        //             </View>
+        //         );
+        //     })}
+
+        // </View>
+
+        
+
+
+
         <View>
-            {postList.map((postList:any, _) => {
+            {Array.isArray(ListPost) && ListPost.map((getPost) =>  {
                 return (
                     <View
-                        key={postList.id}
-                        onLayout={handleBoxLayout(postList.id)}
+                        key={getPost.id}
+                        onLayout={handleBoxLayout(getPost.id)}
                     >
                         <PostCard
-                            id={postList.id}
-                            name={postList.name}
-                            profileimage={postList.image}
-                            date={postList.date}
-                            postimage={postList.postimage}
-                            like={postList.like}
-                            comment={postList.comment}
-                            posttitle={postList.posttitle}
-                            posttag={postList.posttag}
+                            id={getPost.id}
+                            name={getPost.author.userName}
+                            profileimage={getPost.profileimage}
+                            date={formatDistanceToNow(new Date(getPost.createdAt), { addSuffix: true, locale: fr }).replace('environ ', '')}
+                            postimage={getPost.postimage}
+                            like={getPost._count.like}
+                            comment={getPost._count.comment}
+                            posttitle="It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout."
+                            posttag="#Nature #Photography #Ballon"
                             sheetRef={props.sheetRef}
                             optionSheet={props.optionSheet}
-                            hasStory={postList.hasStory}
-                            reelsvideo={postList.reelsvideo}
-                            caption={postList.caption}
-                            background={postList.background}
+                            hasStory = "false"
+                            // reelsvideo = "VIDEO.video1"
+                            caption={getPost.content ?? ""}
+                            background={getPost.backgroundColor}
                             visibleBoxes={visibleBoxes}
                         />
                     </View>
