@@ -102,7 +102,7 @@ export type RootStackParamList = {
     TabStyle3: undefined;
     TabStyle4: undefined;
     Datepicker: undefined;
-    Nextpage: undefined;
+    Nextpage: { selectedImages: string[] };
     Music: undefined;
     WriteCaption: undefined;
     CreateStory: undefined;

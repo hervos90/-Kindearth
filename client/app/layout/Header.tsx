@@ -8,7 +8,7 @@ import { useTheme } from '@react-navigation/native';
 const Header = (props:any) => {
 
     const navigation = useNavigation<any>();
-    const { title, clicPost, onPostPress, next, transparent, post, share, more, sheetRef, share2, homepage, save } = props;
+    const { selectedImages, title, clicPost, onPostPress, next, transparent, post, share, more, sheetRef, share2, homepage, save } = props;
 
     const theme = useTheme();
     const { colors } : {colors : any} = theme;
@@ -50,7 +50,7 @@ const Header = (props:any) => {
             {next == true
                 ?
                 <TouchableOpacity
-                    onPress={() => navigation.navigate('Nextpage')}
+                    onPress={() => navigation.navigate('Nextpage',{selectedImages:selectedImages})}
                 >
                     <Text style={{...FONTS.font,...FONTS.fontRegular,color:colors.primary}}>next</Text> 
                 </TouchableOpacity>
