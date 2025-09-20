@@ -81,6 +81,7 @@ server/src/generated/prisma
 
 # testing
 /coverage
+**/uploads
 
 # Yarn
 .yarn/*

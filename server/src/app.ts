@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'path';
 import passport from "./config/passport";
 import postCategoryRoutes from './routes/post-category.routes';
 import countriesRoutes from './routes/country.route'
@@ -21,9 +22,14 @@ import cors from "cors";
 const app = express();
 
 
-app.use(cors());
 
-app.use(express.json()); // pour lire le body JSON
+// Sert les fichiers uploadés localement
+app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+// Route d'upload (multipart) SANS express.json()
+
+app.use(cors());
+app.use('/api', postsRoutes); // Route d'upload (multipart) SANS express.json()
+app.use(express.json()); // Parsing JSON pour les autres routes
 app.use(passport.initialize());
 
 app.use('/api', postCategoryRoutes); // /api/users
@@ -31,7 +37,7 @@ app.use('/api', countriesRoutes);
 app.use('/api', languagesRoutes); 
 app.use('/api', usersRoutes);
 app.use('/api', friendsRoutes);
-app.use('/api', postsRoutes);
+
 app.use('/api', messagesRoutes);
 app.use('/api', shareRoutes);
 app.use('/api', postViewRoutes);

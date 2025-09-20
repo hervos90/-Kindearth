@@ -15,6 +15,11 @@ export class PostRepository {
         author: {
           select: { userName: true },
         },
+        media: {
+          select: {
+            url: true
+          }
+        },
         _count: {
           select: {
             comment: true,

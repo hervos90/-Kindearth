@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, Image, TouchableOpacity, Modal, Dimensions } from 'react-native';
 import { COLORS, FONTS, IMAGES, SIZES } from '../constants/theme';
 import Swiper from 'react-native-swiper';
 import { useNavigation } from '@react-navigation/native';
@@ -7,6 +7,7 @@ import LikeBtn from './likebtn/LikeBtn';
 import { GlobalStyleSheet } from '../constants/styleSheet';
 import { useTheme } from '@react-navigation/native';
 import Video from 'react-native-video';
+import ImageViewer from "react-native-image-zoom-viewer";
 
 const PostCard = ({ id, name, profileimage, date, postimage, like, comment, posttitle, posttag, sheetRef, optionSheet, hasStory, reelsvideo, caption, background, visibleBoxes } : any) => {
 
@@ -20,6 +21,24 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
     const [show, setshow] = React.useState(true);
 
     const [mute, setmute] = React.useState(false);
+
+    const [visible, setVisible] = useState(false);
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const { width } = Dimensions.get("window");
+    const [heights, setHeights] = useState<number[]>([]);
+
+ useEffect(() => {
+    postimage.forEach((img: any, index: number) => {
+      Image.getSize(img.image, (w, h) => {
+        setHeights((prev) => {
+          const newHeights = [...prev];
+          newHeights[index] = (width * h) / w; // calcule hauteur pour respecter ratio
+          return newHeights;
+        });
+      });
+    });
+  }, [postimage]);
+
 
     return (
         <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border, marginHorizontal: -15 }}>
@@ -153,11 +172,9 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
                     :
 
                     <View
-                        style={{
-                            height: SIZES.width - (SIZES.width * (20 / 100)),
-                        }}
+                        
                     >
-                        <Swiper
+                        {/* <Swiper
                             height={'auto'}
                             showsButtons={false}
                             loop={false}
@@ -175,17 +192,76 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
                                 backgroundColor: '#fff'
                             }}
                         >
-                            {postimage.map((data:any, index:any) => {
-                                return (
-                                    <Image
-                                        key={index}
-                                        style={{ width: '100%', height: '100%' }}
-                                        source={data.image}
-                                    />
-                                )
-                            })}
+                                {postimage.map((data:any, index:any) => {
+                                    console.log(data.image);
+                                    // Si data.image est une string, c'est une URL distante
+                                    const isUrl = typeof data.image === 'string';
+                                    return (
+                                        <Image
+                                            key={index}
+                                            style={{ width: '100%', height: '100%' }}
+                                            source={{ uri: data.image }}
+                                            resizeMode="contain"
+                                        />
+                                    )
+                                })}
                         </Swiper>
-                    </View>
+                    </View> */}
+
+
+                     <View style={{ height: width - width * 0.2 }}>
+                    <Swiper
+                        // height={"auto"}
+                        showsButtons={false}
+                        loop={false}
+                        paginationStyle={{
+                        bottom: 10,
+                        }}
+                        dotStyle={{
+                        width: 5,
+                        height: 5,
+                        backgroundColor: "rgba(255, 255, 255, 0.40)",
+                        }}
+                        activeDotStyle={{
+                        width: 6,
+                        height: 6,
+                        backgroundColor: "#fff",
+                        }}
+                        onIndexChanged={(index) => setCurrentIndex(index)}
+                    >
+                        {postimage.map((data: any, index: number) => (
+                        <TouchableOpacity
+                            key={index}
+                            activeOpacity={0.9}
+                            onPress={() => {
+                            setCurrentIndex(index);
+                            setVisible(true);
+                            }}
+                            style={{ flex: 1 }}
+                        >
+                            <Image
+                            style={{ width: "100%", height: "100%" }}
+                            source={{ uri: data.image }}
+                            resizeMode="cover" // comme dans le feed Facebook
+                            />
+                        </TouchableOpacity>
+                        ))}
+                    </Swiper>
+
+                    {/* Plein écran */}
+                    <Modal visible={visible} transparent={true} onRequestClose={() => setVisible(false)}>
+                        <ImageViewer
+                        imageUrls={postimage.map((img: any) => ({ url: img.image }))}
+                        index={currentIndex}
+                        enableSwipeDown
+                        onSwipeDown={() => setVisible(false)}
+                        onClick={() => setVisible(false)}
+                        saveToLocalByLongPress={false}
+                        enablePreload
+                        />
+                    </Modal>
+                </View>
+            </View>
             }
             <View style={{ paddingHorizontal: 15, paddingBottom: 20, paddingRight: 5 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

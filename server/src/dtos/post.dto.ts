@@ -21,7 +21,8 @@ export const post = z.object({
   postType:         PostTypeEnum,
   backgroundColor:  z.string().nullable(),
   mode:             ModeEnum,
-  postCategoryId:   z.int().nullable()
+  postCategoryId:   z.int().nullable(),
+  selectedImages: z.array(z.string()).optional()
 });
 
 export type PostDTO = z.infer<typeof post>;

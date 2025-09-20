@@ -207,7 +207,6 @@ const PostList = (props:any, ref:any) => {
     const [visibleBoxes, setVisibleBoxes] = useState<any>([]);
     const { data: ListPost, isLoading, isError } = useGetPostsQuery()
 
-    console.log(ListPost);
 
     // useEffect(() => {
     //    const test =  useGetPostsQuery(); 
@@ -248,6 +247,15 @@ const PostList = (props:any, ref:any) => {
         boxRefs.current[id] = { y: pageY, height };
     };
 
+    const hervos = [
+        { image: IMAGES.profilepic12 }
+    ];
+
+    const testfile = [
+        { image: "http://localhost:3000/uploads/04.jpg" },
+        { image: "http://localhost:3000/uploads/04.jpg" }
+    ];
+
     return (
 
         // <View>
@@ -287,6 +295,7 @@ const PostList = (props:any, ref:any) => {
 
         <View>
             {Array.isArray(ListPost) && ListPost.map((getPost) =>  {
+                
                 return (
                     <View
                         key={getPost.id}
@@ -295,9 +304,21 @@ const PostList = (props:any, ref:any) => {
                         <PostCard
                             id={getPost.id}
                             name={getPost.author.userName}
-                            profileimage={getPost.profileimage}
+                            profileimage={
+                                getPost.profileimage
+                                    ? { uri: `http://localhost:3000/uploads/${getPost.profileimage}` }
+                                    : IMAGES.profile2 // Image par défaut si aucune n'est fournie
+                            }
                             date={formatDistanceToNow(new Date(getPost.createdAt), { addSuffix: true, locale: fr }).replace('environ ', '')}
-                            postimage={getPost.postimage}
+                                                        // postimage={testfile}
+
+                            postimage={Array.isArray(getPost.media)
+                                                            ? getPost.media
+                                                                .filter(m => m && m.url) // S'assure que l'objet media et son URL existent
+                                                                .map(m => ({
+                                                                    image: `http://localhost:3000/uploads/${m.url}`
+                                                                }))
+                                                            : []}
                             like={getPost._count.like}
                             comment={getPost._count.comment}
                             posttitle="It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout."
@@ -306,7 +327,7 @@ const PostList = (props:any, ref:any) => {
                             optionSheet={props.optionSheet}
                             hasStory = "false"
                             // reelsvideo = "VIDEO.video1"
-                            caption={getPost.content ?? ""}
+                            caption={null}
                             background={getPost.backgroundColor}
                             visibleBoxes={visibleBoxes}
                         />

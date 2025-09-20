@@ -44,7 +44,6 @@ const WriteCaption = () => {
     const [postType, setChecked] = React.useState('BOOSTER');
     const [content, setContent] = React.useState('');
     const [mode, setMode] = React.useState('TEXT');
-    // const [createPost] = useCreatePostMutation();
     const [createPost, { isLoading, isSuccess }] = useCreatePostMutation();
     const dispatch = useDispatch();
     const theme = useTheme();
@@ -54,21 +53,22 @@ const WriteCaption = () => {
 
     const handleCreatePost = async () => {
         
-        try 
-        {
-            console.log(postType);
-            const newPost = await createPost({ backgroundColor: color, postType, mode, content }).unwrap();
-            console.log(newPost);
+        try {
+            const formData = new FormData();
+            formData.append('backgroundColor', String(color));
+            formData.append('postType', String(postType));
+            formData.append('mode', String(mode));
+            formData.append('content', String(content));
+            formData.append('images', ''); // Force multer à parser le body même sans fichier
+            const newPost = await createPost(formData).unwrap();
+
             dispatch(setLastCreatedPost(newPost));
             setContent("");
             return true;
-        }  
-        catch (err: any)
-        {
+        } catch (err: any) {
             console.error("Erreur création post :", err?.data ?? err);
             return false;
         }
-        
     };
 
 

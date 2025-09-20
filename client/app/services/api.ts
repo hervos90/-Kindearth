@@ -9,13 +9,15 @@ export const axiosBaseQuery =
   ): BaseQueryFn<{ url: string; method?: AxiosRequestConfig['method']; data?: any }, unknown, unknown> =>
   async ({ url, method = 'GET', data }) => {
     try {
+      const headers = data instanceof FormData 
+        ? { "Content-Type": "multipart/form-data"}  // Laisser Axios gérer le Content-Type pour FormData
+        : { 'Content-Type': 'application/json' };
+        
       const result = await axios({ 
         url: baseUrl + url, 
         method, 
         data,
-        headers: {
-          'Content-Type': 'application/json',
-        }
+        headers
       });
       return { data: result.data };
     } catch (axiosError) {

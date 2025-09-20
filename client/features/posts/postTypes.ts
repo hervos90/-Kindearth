@@ -1,14 +1,20 @@
 
 export interface newPost {
   content: string;
-  backgroundColor:string;
+  backgroundColor?:string | null;
   mode:string;
   postType:string;
+  selectedImages: string[];
 }
 
 interface Author {
   id: number;
   userName: string;
+}
+
+
+interface Media {
+  url: string;
 }
 
 interface Count {
@@ -39,5 +45,6 @@ export interface getPost {
   background:string;
   visibleBoxes:string;
   author: Author;
+  media: Media;
   _count: Count;
 }

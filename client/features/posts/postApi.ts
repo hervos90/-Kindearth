@@ -16,8 +16,12 @@ export const postApi = createApi({
       query: (id) => ({ url: `posts/${id}`, method: "GET" }),
       providesTags: (result, error, id) => [{ type: "Posts", id }],
     }),
-    createPost: builder.mutation<newPost, Partial<newPost>>({
-      query: (newPost) => ({ url: "posts", method: "POST", data: newPost }),
+    createPost: builder.mutation<newPost, FormData>({
+      query: (formData) => ({
+        url: "posts",
+        method: "POST",
+        data: formData
+      }),
       invalidatesTags: ["Posts"],
     }),
     updatePost: builder.mutation<newPost, { id: string; data: Partial<newPost> }>({
