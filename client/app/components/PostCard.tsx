@@ -27,8 +27,10 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
 
     const { width: screenWidth } = Dimensions.get("window");
 
-     const [imageHeight, setImageHeight] = useState(200); // hauteur par défaut
-
+    //permet de redimensionner les images pour ne pas dépasser une certaine taille (ici 800px de large max)
+    const [imageHeight, setImageHeight] = useState(200); // hauteur par défaut
+    //permet de savoir si l'image est prête
+    const [ready, setReady] = useState(false);
     useEffect(() => {
         if (postimage.length > 0) {
             const firstImage = postimage[0].image; // on prend la 1ère image pour la taille
@@ -37,6 +39,7 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
                 (w, h) => {
                 const ratio = h / w;
                 setImageHeight(screenWidth * ratio); // ajuste hauteur proportionnellement
+                setReady(true);
                 },
                 (err) => console.log("Erreur chargement image", err)
             );
@@ -202,15 +205,22 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
                                     backgroundColor: '#fff'
                                 }}
                             >
-                                {postimage.map((data:any, index:any) => {
-                                    return (
-                                        <FastImage
-                                        style={{ width: "100%", height: imageHeight }}
-                                        source={{ uri: data.image }}
-                                        resizeMode="contain" // comme dans le feed Facebook
-                                        />
-                                    )
-                                })}
+                                {ready && 
+                                    postimage.map((data:any, index:any) => {
+                                        
+                                        return (
+                                            
+                                            <FastImage
+                                            key={index}
+                                            style={{ width: "100%", height: imageHeight }}
+                                            source={{ uri: data.image }}
+                                            resizeMode="cover" // comme dans le feed Facebook
+                                            />
+                                            
+                                        )
+                                        
+                                    })
+                                }
                             </Swiper>
                         </View>
                     </View>
