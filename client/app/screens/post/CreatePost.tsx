@@ -190,6 +190,7 @@ const CreatePost = ({ navigation }: CreatePostScreenProps) => {
 
   return (
     <SafeAreaView style={{ backgroundColor: colors.card, flex: 1 }}>
+        
       <Header title="New Post" selectedImages={selectedImages} next />
       <View style={{ height: 250, backgroundColor: 'rgba(71,90,119,.25)' }}>
         <FlatList

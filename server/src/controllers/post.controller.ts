@@ -49,12 +49,13 @@ export const createPost = async (req: Request, res: Response)=> { // multipart/f
     }
 
     // Récupère les infos du post
-    const { content, postType, mode, backgroundColor } = req.body;
+    const { caption, content, postType, mode, backgroundColor } = req.body;
     // Récupère les fichiers uploadés (via multer)
   const files = (req as any).files;
 
     // 1. Crée le post
     const postData = {
+      caption,
       content,
       authorId: 39, // à adapter selon l'utilisateur connecté
       postType,

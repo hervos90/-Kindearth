@@ -13,9 +13,6 @@ const HomeScreen = () => {
   const theme = useTheme();
   const { colors } : {colors : any} = theme;
 
-  const sheetRef = useRef<any>();
-  const moresheet = useRef<any>();
-  const scrollRef = useRef<any>();
 
 
   return (
@@ -23,27 +20,17 @@ const HomeScreen = () => {
       style={{
         flex: 1,
         backgroundColor: colors.card,
+        borderColor: 'green', borderWidth: 1 
       }}
     >
-      <ScrollView
-        scrollEventThrottle={16}
-        //onScroll={(e) => scrollRef.current.handleScroll(e)}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={GlobalStyleSheet.container}>
 
-          <HomeHeader theme={theme} />
-          <StoryList/>
-          <PostList
-            sheetRef={sheetRef}
-            optionSheet={moresheet}
-            ref={scrollRef}
-          />
-        </View>
-      </ScrollView>
-      <ActionSheet2
-        ref={sheetRef}
-      />
+          <View style={GlobalStyleSheet.container}>
+
+            <HomeHeader theme={theme} />
+            <StoryList/>
+            <PostList />
+          </View>
+     
     </SafeAreaView>
   )
 }

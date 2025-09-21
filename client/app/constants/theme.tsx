@@ -120,7 +120,7 @@ export const IMAGES = {
     standup: require('../assets/images/icons/standup-comedy.png'),
     bugrepellent: require('../assets/images/icons/bug-repellent.png'),
     
-
+    defaultprofile: require('../assets/images/profile/default-profile.jpg'),
     profile: require('../assets/images/profile/profile.jpg'),
     profile2: require('../assets/images/profile/profile-2.jpg'),
     profilepic1: require('../assets/images/profile/pic-1.jpg'),

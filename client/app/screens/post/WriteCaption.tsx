@@ -11,6 +11,7 @@ import Loader from '../../components/Custom/loader';
 import { useCreatePostMutation } from "../../../features/posts/postApi";
 import { useDispatch } from "react-redux";
 import { setLastCreatedPost } from "../../../features/posts/postSlice";
+import { ca, se } from 'date-fns/locale';
 
 const ColoesData = [
     {
@@ -42,7 +43,7 @@ const WriteCaption = () => {
     // récupération des élements du post
     const [color, setcolor] = React.useState<any>(COLORS.primary);
     const [postType, setChecked] = React.useState('BOOSTER');
-    const [content, setContent] = React.useState('');
+    const [caption, setCaption] = React.useState('');
     const [mode, setMode] = React.useState('TEXT');
     const [createPost, { isLoading, isSuccess }] = useCreatePostMutation();
     const dispatch = useDispatch();
@@ -58,12 +59,12 @@ const WriteCaption = () => {
             formData.append('backgroundColor', String(color));
             formData.append('postType', String(postType));
             formData.append('mode', String(mode));
-            formData.append('content', String(content));
+            formData.append('caption', String(caption));
             formData.append('images', ''); // Force multer à parser le body même sans fichier
             const newPost = await createPost(formData).unwrap();
 
             dispatch(setLastCreatedPost(newPost));
-            setContent("");
+            setCaption("");
             return true;
         } catch (err: any) {
             console.error("Erreur création post :", err?.data ?? err);
@@ -93,7 +94,7 @@ const WriteCaption = () => {
               }}>
                   <TextInput
                       multiline
-                      value={content} onChangeText={setContent}
+                      value={caption} onChangeText={setCaption}
                       placeholderTextColor={'rgba(255,255,255,.5)'}
                       placeholder='Write a Caption'
                       style={{ ...FONTS.h3,textAlignVertical:'center',color: '#fff', width: '100%', height: '100%', textAlign: 'center', paddingHorizontal: 20}}

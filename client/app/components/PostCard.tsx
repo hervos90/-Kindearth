@@ -8,6 +8,9 @@ import { GlobalStyleSheet } from '../constants/styleSheet';
 import { useTheme } from '@react-navigation/native';
 import Video from 'react-native-video';
 import ImageViewer from "react-native-image-zoom-viewer";
+import ImageResizer from '@bam.tech/react-native-image-resizer';
+import FastImage from '@d11/react-native-fast-image';
+import { red } from 'react-native-reanimated/lib/typescript/Colors';
 
 const PostCard = ({ id, name, profileimage, date, postimage, like, comment, posttitle, posttag, sheetRef, optionSheet, hasStory, reelsvideo, caption, background, visibleBoxes } : any) => {
 
@@ -22,23 +25,23 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
 
     const [mute, setmute] = React.useState(false);
 
-    const [visible, setVisible] = useState(false);
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const { width } = Dimensions.get("window");
-    const [heights, setHeights] = useState<number[]>([]);
+    const { width: screenWidth } = Dimensions.get("window");
 
- useEffect(() => {
-    postimage.forEach((img: any, index: number) => {
-      Image.getSize(img.image, (w, h) => {
-        setHeights((prev) => {
-          const newHeights = [...prev];
-          newHeights[index] = (width * h) / w; // calcule hauteur pour respecter ratio
-          return newHeights;
-        });
-      });
-    });
-  }, [postimage]);
+     const [imageHeight, setImageHeight] = useState(200); // hauteur par défaut
 
+    useEffect(() => {
+        if (postimage.length > 0) {
+            const firstImage = postimage[0].image; // on prend la 1ère image pour la taille
+            Image.getSize(
+                firstImage,
+                (w, h) => {
+                const ratio = h / w;
+                setImageHeight(screenWidth * ratio); // ajuste hauteur proportionnellement
+                },
+                (err) => console.log("Erreur chargement image", err)
+            );
+        }
+    }, [postimage]);
 
     return (
         <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border, marginHorizontal: -15 }}>
@@ -166,102 +169,51 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
                         <View>
                             <Text style={[GlobalStyleSheet.textfont, { ...FONTS.h4, color: COLORS.white }]}>{caption}</Text>
                         </View>
-
                     </View>
-
                     :
-
-                    <View
-                        
-                    >
-                        {/* <Swiper
-                            height={'auto'}
-                            showsButtons={false}
-                            loop={false}
-                            paginationStyle={{
-                                bottom: 10,
-                            }}
-                            dotStyle={{
-                                width: 5,
-                                height: 5,
-                                backgroundColor: 'rgba(255, 255, 255, 0.40)'
-                            }}
-                            activeDotStyle={{
-                                width: 6,
-                                height: 6,
-                                backgroundColor: '#fff'
-                            }}
-                        >
+                    <View>
+                        <View style={{ paddingRight: 35, marginBottom: 10 }}>
+                            <Text numberOfLines={isShow ? 0 : 2} style={{ ...FONTS.fontRegular, color: colors.title, fontSize: 14 }} onPress={() => setIsShow(prev => !prev)}>{posttitle}</Text>
+                            {isShow === false &&
+                                <TouchableOpacity
+                                    onPress={() => setIsShow(true)}
+                                    style={{ position: 'absolute', bottom: -4, right: 0 }}
+                                >
+                                    <Text style={{ ...FONTS.fontRegular, color: theme.dark ? 'rgba(255,255,255,0.5)' : 'rgba(71, 90, 119, 0.50)', fontSize: 13 }}>More</Text>
+                                </TouchableOpacity>
+                            }
+                        </View>
+                        <View style={{ height: imageHeight }} >
+                            <Swiper
+                                // height={width}
+                                showsButtons={false}
+                                loop={false}
+                                paginationStyle={{
+                                    bottom: 10,
+                                }}
+                                dotStyle={{
+                                    width: 5,
+                                    height: 5,
+                                    backgroundColor: 'rgba(255, 255, 255, 0.40)'
+                                }}
+                                activeDotStyle={{
+                                    width: 6,
+                                    height: 6,
+                                    backgroundColor: '#fff'
+                                }}
+                            >
                                 {postimage.map((data:any, index:any) => {
-                                    console.log(data.image);
-                                    // Si data.image est une string, c'est une URL distante
-                                    const isUrl = typeof data.image === 'string';
                                     return (
-                                        <Image
-                                            key={index}
-                                            style={{ width: '100%', height: '100%' }}
-                                            source={{ uri: data.image }}
-                                            resizeMode="contain"
+                                        <FastImage
+                                        style={{ width: "100%", height: imageHeight }}
+                                        source={{ uri: data.image }}
+                                        resizeMode="contain" // comme dans le feed Facebook
                                         />
                                     )
                                 })}
-                        </Swiper>
-                    </View> */}
-
-
-                     <View style={{ height: width - width * 0.2 }}>
-                    <Swiper
-                        // height={"auto"}
-                        showsButtons={false}
-                        loop={false}
-                        paginationStyle={{
-                        bottom: 10,
-                        }}
-                        dotStyle={{
-                        width: 5,
-                        height: 5,
-                        backgroundColor: "rgba(255, 255, 255, 0.40)",
-                        }}
-                        activeDotStyle={{
-                        width: 6,
-                        height: 6,
-                        backgroundColor: "#fff",
-                        }}
-                        onIndexChanged={(index) => setCurrentIndex(index)}
-                    >
-                        {postimage.map((data: any, index: number) => (
-                        <TouchableOpacity
-                            key={index}
-                            activeOpacity={0.9}
-                            onPress={() => {
-                            setCurrentIndex(index);
-                            setVisible(true);
-                            }}
-                            style={{ flex: 1 }}
-                        >
-                            <Image
-                            style={{ width: "100%", height: "100%" }}
-                            source={{ uri: data.image }}
-                            resizeMode="cover" // comme dans le feed Facebook
-                            />
-                        </TouchableOpacity>
-                        ))}
-                    </Swiper>
-
-                    {/* Plein écran */}
-                    <Modal visible={visible} transparent={true} onRequestClose={() => setVisible(false)}>
-                        <ImageViewer
-                        imageUrls={postimage.map((img: any) => ({ url: img.image }))}
-                        index={currentIndex}
-                        enableSwipeDown
-                        onSwipeDown={() => setVisible(false)}
-                        onClick={() => setVisible(false)}
-                        saveToLocalByLongPress={false}
-                        enablePreload
-                        />
-                    </Modal>
-                </View>
-            </View>
+                            </Swiper>
+                        </View>
+                    </View>
             }
             <View style={{ paddingHorizontal: 15, paddingBottom: 20, paddingRight: 5 }}>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -311,17 +263,6 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
                     </View>
                 </View>
                 <View style={{ marginTop: 5 }}>
-                    <View style={{ paddingRight: 35 }}>
-                        <Text numberOfLines={isShow ? 0 : 2} style={{ ...FONTS.fontRegular, color: colors.title, fontSize: 13 }}>{posttitle}</Text>
-                        {isShow === false &&
-                            <TouchableOpacity
-                                onPress={() => setIsShow(true)}
-                                style={{ position: 'absolute', bottom: -4, right: 0 }}
-                            >
-                                <Text style={{ ...FONTS.fontRegular, color: theme.dark ? 'rgba(255,255,255,0.5)' : 'rgba(71, 90, 119, 0.50)', fontSize: 13 }}>more</Text>
-                            </TouchableOpacity>
-                        }
-                    </View>
                     <Text style={{ ...FONTS.fontRegular, color: theme.dark ? 'rgba(255,255,255,0.4)' : '#475A77', fontSize: 13 }}>{posttag}</Text>
                 </View>
             </View>

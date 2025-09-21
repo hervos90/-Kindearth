@@ -105,6 +105,7 @@ enum Status {
 model Post {
   id              Int            @id @default(autoincrement())
   content         String?
+  caption         String?
   mode            Mode           //en mode texte uniquement ou avec des images
   backgroundColor String?        @map("background_color")//couleur de fond pour les posts en mode texte
   author          User           @relation(fields: [authorId], references: [id])

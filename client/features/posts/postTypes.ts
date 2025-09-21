@@ -1,6 +1,7 @@
 
 export interface newPost {
-  content: string;
+  content?: string;
+  caption?: string;
   backgroundColor?:string | null;
   mode:string;
   postType:string;
