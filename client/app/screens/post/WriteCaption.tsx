@@ -49,7 +49,6 @@ const WriteCaption = () => {
     const dispatch = useDispatch();
     const theme = useTheme();
     const { colors } : {colors : any} = theme;
-
     []
 
     const handleCreatePost = async () => {

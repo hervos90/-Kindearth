@@ -161,6 +161,8 @@ model Like {
   userId    Int       @map("user_id")
   post      Post?     @relation(fields: [postId], references: [id])
   postId    Int?      @map("post_id")
+  comment   Comment?  @relation(fields: [commentId], references: [id])
+  commentId Int?      @map("comment_id")
   isLike    Boolean   @default(true)   @map("is_like")
   createdAt DateTime  @default(now())  @map("created_at")
   updatedAt DateTime  @default(now())  @map("updated_at")
@@ -177,6 +179,7 @@ model Comment {
   parentId    Int?      @map("parent_id") // Nullable = commentaire racine
   parent      Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
   replies     Comment[] @relation("CommentReplies")
+  like        Like[]   
   createdAt   DateTime  @default(now())   @map("created_at")
   updatedAt   DateTime  @default(now())   @map("updated_at")
 }

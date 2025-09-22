@@ -97,7 +97,7 @@ const PostSkeletonSroll = () => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={{ flex: 1, marginHorizontal: -15}}>
       {(isLoading || visiblePosts.length === 0) && page === 1 ? (
         // Skeletons pour le chargement initial
         <>
@@ -111,7 +111,7 @@ const PostSkeletonSroll = () => {
           keyExtractor={item => item.id.toString()}
           renderItem={({ item }) => (
             <PostCard
-              id={item.id}
+              postId={item.id}
               name={item.author.userName}
               profileimage={
                 item.profileimage
@@ -138,10 +138,10 @@ const PostSkeletonSroll = () => {
               background={item.backgroundColor}
             />
           )}
+          
           onEndReached={loadMorePosts}
           onEndReachedThreshold={0.5}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ marginHorizontal: 15 }}
           ListFooterComponent={
             (loadingMore || visiblePosts.length === 0)  ? (
               <View>

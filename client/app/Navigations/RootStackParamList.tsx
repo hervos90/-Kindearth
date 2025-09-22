@@ -17,7 +17,7 @@ export type RootStackParamList = {
     NewPassword: undefined;
     ChangePassword: undefined;
     Settings: undefined;
-    Comments: undefined;
+    Comments: { postId: number };
     homescreen: undefined;
     createpost: undefined;
     notification: undefined;

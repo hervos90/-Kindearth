@@ -33,11 +33,25 @@ export const getCommentById = async (req: Request, res: Response) => {
 }
 
 
-export const createComment = async (  req: Request<{}, {}, CommentDTO>, // Ici on typpe req.body
-  res: Response) => {
+export const createComment = async (req: Request, res: Response) => {
+
+   if (!req.body) {
+      return res.status(400).json({ error: "req.body is undefined" });
+    }
+
+
+
   try {
-    const validatedData = comment.parse(req.body);
-    const newType  = await commentService.createComment(validatedData);
+    // Récupère les infos du post
+    const {content, postId, parentId } = req.body;
+    const commentData = {
+      content,
+      postId,
+      userId: 39, // à adapter selon l'utilisateur connecté
+      parentId,
+    };
+
+    const newType  = await commentService.createComment(commentData);
     res.status(201).json(newType);
   } catch (error: any) {
     if (error.statusCode === 400) {

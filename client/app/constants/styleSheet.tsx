@@ -124,11 +124,11 @@ export const GlobalStyleSheet = StyleSheet.create({
         opacity: .8,
     },
     container: {
+        padding: 15,
         maxWidth: SIZES.container,
         marginLeft: 'auto',
         marginRight: 'auto',
-        width: '100%',
-        flex: 1
+        width: '100%'
     },
     btnicon: {
         width: 32,

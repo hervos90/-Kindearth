@@ -9,6 +9,13 @@ import Collapsible from 'react-native-collapsible';
 import LikeBtn from '../../components/likebtn/LikeBtn';
 import { useNavigation } from '@react-navigation/native';
 import ActionSheet2 from '../components/ActionSheet2';
+import { useCreateCommentMutation } from "../../../features/comments/commentApi";
+import { useDispatch } from "react-redux";
+import { setLastCreatedComment } from "../../../features/comments/commentSlice";
+import { CreateCommentRequest } from "../../../features/comments/commentTypes";
+import { ca, se } from 'date-fns/locale';
+import { StackScreenProps } from '@react-navigation/stack';
+import { RootStackParamList } from '../../Navigations/RootStackParamList';
 
 const Comment = [
     {
@@ -151,8 +158,8 @@ const Comment = [
 const Item = ({ title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
 
     const [show, setshow] = React.useState(true);
-
     const theme = useTheme();
+
     const { colors } : {colors : any} = theme;
 
     return (
@@ -352,14 +359,35 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
     )
 };
 
-const Comments = () => {
-
+type CommentScreenProps = StackScreenProps<RootStackParamList, 'Comments'>;
+const Comments = ({ route } : CommentScreenProps) => {
+    const { postId } = route.params;
     const theme = useTheme();
+    const dispatch = useDispatch();
     const { colors } : {colors : any} = theme;
-
+    const [parentId, setParentId] = React.useState(null);
+    const [content, setContent] = React.useState("");
     const sheetRef = React.useRef<any>();
-
     const navigation = useNavigation<any>();
+
+    const [createComment, { isLoading, isSuccess }] = useCreateCommentMutation();
+    const newComment: CreateCommentRequest  = {content, parentId: parentId ? parseInt(parentId) : null, postId}; 
+     const handleCreateComment = async () => {
+            try
+            {
+                const saveComment = await createComment(newComment).unwrap();
+                dispatch(setLastCreatedComment(saveComment));
+
+                return true;
+            } catch (err: any) {
+                console.error("Erreur création d'un commentaire :", err?.data ?? err);
+                return false;
+            }
+        };
+
+  
+
+
 
     return (
         <SafeAreaView
@@ -406,6 +434,8 @@ const Comments = () => {
                         />
                     </TouchableOpacity>
                     <TextInput
+                        value={content} 
+                        onChangeText={setContent}
                         placeholder='Send your comment...'
                         placeholderTextColor={colors.placeholder}
                         style={[
@@ -421,6 +451,7 @@ const Comments = () => {
                             top: 13,
                             right: 15
                         }}
+                        onPress={handleCreateComment}
                     >
                         <Image
                             style={{

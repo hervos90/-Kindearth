@@ -12,7 +12,7 @@ import ImageResizer from '@bam.tech/react-native-image-resizer';
 import FastImage from '@d11/react-native-fast-image';
 import { red } from 'react-native-reanimated/lib/typescript/Colors';
 
-const PostCard = ({ id, name, profileimage, date, postimage, like, comment, posttitle, posttag, sheetRef, optionSheet, hasStory, reelsvideo, caption, background, visibleBoxes } : any) => {
+const PostCard = ({ postId, name, profileimage, date, postimage, like, comment, posttitle, posttag, sheetRef, optionSheet, hasStory, reelsvideo, caption, background, visibleBoxes } : any) => {
 
     const navigation = useNavigation<any>();
 
@@ -47,7 +47,7 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
     }, [postimage]);
 
     return (
-        <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border, marginHorizontal: -15 }}>
+        <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border}}>
             <View style={[GlobalStyleSheet.flexalingjust, { paddingVertical: 10, paddingHorizontal: 15, paddingRight: 5 }]}>
                 <View style={GlobalStyleSheet.flexaling}>
                     <View>
@@ -133,7 +133,7 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
                         source={reelsvideo}
                         muted={mute}
                         repeat={true}
-                        paused={visibleBoxes.includes(id) ? false : true }
+                        paused={visibleBoxes.includes(postId) ? false : true }
                         
                     />
                     <TouchableOpacity style={{ position: 'absolute', justifyContent: 'center', alignItems: 'center', bottom: 5, right: 5 }}
@@ -242,7 +242,7 @@ const PostCard = ({ id, name, profileimage, date, postimage, like, comment, post
                             </TouchableOpacity>
                         </View>
                         <TouchableOpacity
-                            onPress={() => navigation.navigate('Comments')}
+                            onPress={() => navigation.navigate('Comments',{ postId })}
                         >
                             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                 <Image

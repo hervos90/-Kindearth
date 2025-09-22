@@ -24,12 +24,11 @@ const HomeScreen = () => {
       }}
     >
 
-          <View style={GlobalStyleSheet.container}>
-
-            <HomeHeader theme={theme} />
-            <StoryList/>
-            <PostList />
-          </View>
+        <View style={[GlobalStyleSheet.container, {flex: 1}]}>
+          <HomeHeader theme={theme} />
+          <StoryList/>
+          <PostList/>
+        </View>
      
     </SafeAreaView>
   )

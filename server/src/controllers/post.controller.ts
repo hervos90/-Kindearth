@@ -39,11 +39,7 @@ export const getPostById = async (req: Request, res: Response) => {
 
 export const createPost = async (req: Request, res: Response)=> { // multipart/form-data
   try {
-    console.log('ehrefos');
-    console.log('Headers:', req.headers);
-    console.log('Files array:', (req as any).files);
-    console.log('Raw body:', req.body);
-    
+
     if (!req.body) {
       return res.status(400).json({ error: "req.body is undefined" });
     }
