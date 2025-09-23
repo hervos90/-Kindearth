@@ -17,8 +17,7 @@ const PostList = (props: any, ref: any) => {
   const [loadingMore, setLoadingMore] = useState(false);
 
   const { data: ListPost, isLoading } = useGetPostsQuery();
-
- const PostSkeleton = () => {
+  const PostSkeleton = () => {
   return (
     <SkeletonPlaceholder
       borderRadius={4}

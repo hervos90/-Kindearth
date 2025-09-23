@@ -8,11 +8,11 @@ export const commentApi = createApi({
   tagTypes: ["Comments"],
 
   endpoints: (builder) => ({
-    getComments: builder.query<Comment[], void>({
-      query: () => ({ url: "comments", method: "GET" }),
+    getComments: builder.query<Comment[], number>({
+      query: (postId) => ({ url: `comments/${postId}`, method: "GET" }),
       providesTags: ["Comments"],
     }),
-    getComment: builder.query<CreateCommentRequest, string>({
+    getComment: builder.query<Comment, number>({
       query: (id) => ({ url: `comments/${id}`, method: "GET" }),
       providesTags: (result, error, id) => [{ type: "Comments", id }],
     }),

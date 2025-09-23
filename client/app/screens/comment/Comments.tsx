@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, FlatList, Image, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, FONTS, IMAGES } from '../../constants/theme';
@@ -16,8 +16,10 @@ import { CreateCommentRequest } from "../../../features/comments/commentTypes";
 import { ca, se } from 'date-fns/locale';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
+import { useGetCommentsQuery } from '../../../features/comments/commentApi';
 
-const Comment = [
+
+const Commentd = [
     {
         id: '1',
         title: 'alex techie',
@@ -155,6 +157,14 @@ const Comment = [
 ];
 
 
+
+// //récupération des commentaires et des réponses aux commentaire
+// useEffect(() => {
+//     // Appeler une API pour récupérer les commentaires
+//     // Mettre à jour l'état avec les commentaires récupérés
+// }, []);
+
+
 const Item = ({ title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
 
     const [show, setshow] = React.useState(true);
@@ -266,7 +276,7 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
                         >
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
                                 <Text style={[GlobalStyleSheet.textfont, {color:colors.text}]}>See Replay</Text>
-                                {/* <Text style={[GlobalStyleSheet.textfont, { color: COLORS.text }]}>({counter})</Text> */}
+                                <Text style={[GlobalStyleSheet.textfont, { color: COLORS.text }]}>30</Text>
                                 <Image
                                     style={{ width: 15, height: 15, tintColor: colors.text, transform: [{ rotate: show == true ? '0deg':'-180deg' }], }}
                                     source={IMAGES.downarrow}
@@ -367,10 +377,37 @@ const Comments = ({ route } : CommentScreenProps) => {
     const { colors } : {colors : any} = theme;
     const [parentId, setParentId] = React.useState(null);
     const [content, setContent] = React.useState("");
-    const sheetRef = React.useRef<any>();
+    const sheetRef = React.useRef<any>(null);
     const navigation = useNavigation<any>();
 
-    const [createComment, { isLoading, isSuccess }] = useCreateCommentMutation();
+    //récupération des commentaires et des réponses aux commentaire
+    const { data:Comment, isLoading, error } = useGetCommentsQuery(postId);
+    let errorMessage = '';
+
+    if (error) {
+    // RTK Query wrappe les erreurs Axios
+    const err = error as any; // TypeScript ne connaît pas le type exact
+    if (err?.originalStatus) {
+        // Axios error HTTP
+        errorMessage = err?.data?.message || `Erreur HTTP: ${err.originalStatus}`;
+    } else if (err?.message) {
+        // Erreur JS normale
+        errorMessage = err.message;
+    } else {
+        errorMessage = 'Une erreur est survenue';
+    }
+}
+
+    console.log("erreur ", errorMessage);
+
+    // //récupération des commentaires et des réponses aux commentaire
+    useEffect(() => {
+       if (Comment) {
+    console.log("Commentaires reçus :", Comment);
+  }
+    }, [Comment]);
+    //création d'un commentaire
+    const [createComment] = useCreateCommentMutation();
     const newComment: CreateCommentRequest  = {content, parentId: parentId ? parseInt(parentId) : null, postId}; 
      const handleCreateComment = async () => {
             try
@@ -384,9 +421,6 @@ const Comments = ({ route } : CommentScreenProps) => {
                 return false;
             }
         };
-
-  
-
 
 
     return (
@@ -472,17 +506,17 @@ const Comments = ({ route } : CommentScreenProps) => {
                     showsVerticalScrollIndicator={false}
                     data={Comment}
                     renderItem={({ item }) => <Item
-                        title={item.title}
-                        image={item.image}
+                        title={item.user.userName}
+                        image={item.user.profilePicture ? { uri: `http://localhost:3000/uploads/${item.user.profilePicture}` } : IMAGES.defaultprofile  }
                         id={item.id}
-                        time={item.time}
-                        comment={item.comment}
-                        like={item.like}
-                        commentNumber={item.commentNumber}
+                        time={item.createdAt}
+                        comment={item.content}
+                        like={item._count.like}
+                        commentNumber={item._count.comment}
                         //counter={item.counter}
                         replies={item.replies}
                         sheetRef={sheetRef}
-                        hasStory={item.hasStory}
+                        hasStory={true}
                         navigation={navigation}
                         theme={theme}
                     

@@ -7,6 +7,7 @@ import Forgot from '../screens/auth/Forgot-password';
 import Otp from '../screens/auth/Otp';
 import ChangePassword from '../screens/auth/ChangePassword';
 import Comments from '../screens/comment/Comments';
+import ReplayComments from '../screens/comment/ReplayComments';
 import HomeScreen from '../screens/home/HomeScreen';
 import CreatePost from '../screens/post/CreatePost';
 import Notification from '../screens/notification/Notification';
@@ -116,6 +117,7 @@ const StackNavigator = () => {
                 <Stack.Screen name="DrawerNavigation" component={DrawerNavigation} />
                 <Stack.Screen name="BottomNavigation" component={BottomNavigation} />
                 <Stack.Screen name="Comments" component={Comments} />
+                <Stack.Screen name="ReplayComments" component={ReplayComments} />
                 <Stack.Screen name="homescreen" component={HomeScreen} />
                 <Stack.Screen name="createpost" component={CreatePost} />
                 <Stack.Screen name="notification" component={Notification} />

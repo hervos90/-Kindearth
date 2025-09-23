@@ -4,11 +4,15 @@ import {  comment, CommentDTO } from '../dtos/comment.dto';
 
 
 const commentService = new CommentService();
-export const getComments = async (req: Request, res: Response) => {
+export const getCommentsByPost = async (req: Request, res: Response) => {
   try {
-    const comments = await commentService.getAllComments();
+
+    const postId = Number(req.params.postId);
+    const comments = await commentService.getCommentsByPost(postId);
+    console.log(comments);
     res.json(comments);
   } catch (error: any) {
+    // console.log(error);
     if (error.statusCode === 400) {
       res.status(400).json({ error: error.message });
     } else {

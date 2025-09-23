@@ -16,8 +16,8 @@ export class CommentService implements ICommentService {
   updateComment = async (id: number, data: CommentDTO) => 
   this.commentRepository.update(id, data);
    
-  getAllComments = async () => 
-    this.commentRepository.getAllComments();
+  getCommentsByPost = async (postId: number) => 
+    this.commentRepository.getCommentsByPost(postId);
    
   deleteComment = async (id: number) => 
    this.commentRepository.delete(id);

@@ -7,6 +7,7 @@ export interface CreateCommentRequest {
 interface User {
   id: number;
   userName: string;
+  profilePicture: string;
 }
 
 interface Replies {

@@ -5,6 +5,6 @@ export interface ICommentService{
     getCommentById(id: number): Promise<Comment | null>;
     createComment(data: CommentDTO): Promise<Comment>;
     updateComment(id: number, data: CommentDTO): Promise<Comment | null>;
-    getAllComments():Promise<Comment[] | null>;
+    getCommentsByPost(postId: number):Promise<Comment[] | null>;
     deleteComment(id: number): Promise<Comment>;
 }

@@ -9,8 +9,24 @@ export class CommentRepository {
     return prisma.comment.findUnique({ where: { id } });
   }
 
-  getAllComments = async () => {
-    return prisma.comment.findMany();
+  async getCommentsByPost(postId: number): Promise<Comment[] | null>{
+    return prisma.comment.findMany({
+      where: { postId , parentId: null },
+      orderBy: { createdAt: "desc" }, // pour avoir les + récents d'abord
+      include: { 
+        replies: true,
+        user: {
+          select: { userName: true, profilePicture: true},
+        },
+        _count: {
+          select: {
+            like: true,
+            replies: true,
+          },
+        },
+      }
+     
+    });
   }
 
    async update(id: number, data: CommentDTO): Promise<Comment> {
