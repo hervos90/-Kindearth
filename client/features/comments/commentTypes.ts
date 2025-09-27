@@ -5,7 +5,6 @@ export interface CreateCommentRequest {
 }
 
 interface User {
-  id: number;
   userName: string;
   profilePicture: string;
 }
@@ -13,6 +12,14 @@ interface User {
 interface Replies {
   id: number;
   content: string;
+  userId:number;
+  user:User;
+  postId: number;
+  parentId: number | null;
+  createdAt:string;
+  _count: {
+    like: number;
+  };
 }
 
 export interface Comment {
@@ -20,9 +27,14 @@ export interface Comment {
   content: string;
   user:User;
   postId: number;
+  userId:number
   parentId: number | null;
   replies?:Replies[];
   createdAt:string;
+  _count: {
+    like: number;
+    replies: number;
+  };
 }
 
 

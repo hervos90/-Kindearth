@@ -6,15 +6,22 @@ import { CommentDTO } from '../dtos/comment.dto';
 export class CommentRepository {
 
   async findById(id: number): Promise<Comment | null> {
-    return prisma.comment.findUnique({ where: { id } });
-  }
-
-  async getCommentsByPost(postId: number): Promise<Comment[] | null>{
-    return prisma.comment.findMany({
-      where: { postId , parentId: null },
-      orderBy: { createdAt: "desc" }, // pour avoir les + récents d'abord
+    return prisma.comment.findUnique({
+      where: { id }, // pour avoir les + récents d'abord
       include: { 
-        replies: true,
+        replies:{
+          orderBy: { createdAt: "asc" }, // pour avoir les + anciens d'abord
+          include: {
+            user: {
+              select: { userName: true, profilePicture: true},
+            },
+            _count: {
+              select: {
+                like: true,
+              },
+            },
+          }
+        },
         user: {
           select: { userName: true, profilePicture: true},
         },
@@ -25,16 +32,55 @@ export class CommentRepository {
           },
         },
       }
-     
     });
   }
 
-   async update(id: number, data: CommentDTO): Promise<Comment> {
+
+  async findByPostId(postId: number): Promise<Comment[] | null>{
+    return prisma.comment.findMany({
+      where: { postId , parentId: null },
+      orderBy: { createdAt: "desc" }, // pour avoir les + récents d'abord
+      include: { 
+        replies:{
+          orderBy: { createdAt: "desc" }, // pour avoir les + anciens d'abord
+          include: {
+            user: {
+              select: { userName: true, profilePicture: true},
+            },
+            _count: {
+              select: {
+                like: true,
+              },
+            },
+          }
+        },
+        user: {
+          select: { userName: true, profilePicture: true},
+        },
+        _count: {
+          select: {
+            like: true,
+            replies: true,
+          },
+        },
+      }
+    });
+  }
+
+  async update(id: number, data: CommentDTO): Promise<Comment> {
     return prisma.comment.update({ where: { id }, data });
   }
 
- async create(data: CommentDTO): Promise<Comment> {
-    return prisma.comment.create({ data });
+  async create(data: CommentDTO): Promise<Comment> {
+    return prisma.comment.create({
+      data,
+      include: {
+        user: true,        // inclut les infos de l'auteur
+        _count: {          // pour récupérer le nombre de likes et replies
+          select: { like: true, replies: true },
+        }    // si tu veux récupérer directement les replies
+      },
+    });
   }
 
   async delete(id:number): Promise<Comment> {

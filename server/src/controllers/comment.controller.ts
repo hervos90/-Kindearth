@@ -6,10 +6,8 @@ import {  comment, CommentDTO } from '../dtos/comment.dto';
 const commentService = new CommentService();
 export const getCommentsByPost = async (req: Request, res: Response) => {
   try {
-
     const postId = Number(req.params.postId);
     const comments = await commentService.getCommentsByPost(postId);
-    console.log(comments);
     res.json(comments);
   } catch (error: any) {
     // console.log(error);
@@ -24,8 +22,10 @@ export const getCommentsByPost = async (req: Request, res: Response) => {
 
 export const getCommentById = async (req: Request, res: Response) => {
   try {
+     console.log("hervos");
     const id = Number(req.params.id);
     const comments = await commentService.getCommentById(id);
+   console.log(comments);
     res.json(comments);
   } catch (error: any) {
     if (error.statusCode === 400) {
@@ -42,7 +42,6 @@ export const createComment = async (req: Request, res: Response) => {
    if (!req.body) {
       return res.status(400).json({ error: "req.body is undefined" });
     }
-
 
 
   try {

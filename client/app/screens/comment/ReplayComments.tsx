@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, FlatList, Image, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, FONTS, IMAGES } from '../../constants/theme';
@@ -12,150 +12,16 @@ import ActionSheet2 from '../components/ActionSheet2';
 import { useCreateCommentMutation } from "../../../features/comments/commentApi";
 import { useDispatch } from "react-redux";
 import { setLastCreatedComment } from "../../../features/comments/commentSlice";
-import { CreateCommentRequest } from "../../../features/comments/commentTypes";
+import { CreateCommentRequest, Comment} from "../../../features/comments/commentTypes";
 import { ca, se } from 'date-fns/locale';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
-
-const Comment = [
-    {
-        id: '1',
-        title: 'alex techie',
-        image: IMAGES.storypic1,
-        time: "20min",
-        comment: "Her daughter is so smart!",
-        like: "20",
-        commentNumber: "2",
-        hasStory: false,
-        replies: [
-            {
-                id: '1',
-                title: 'Herry Malik',
-                image: IMAGES.profilepic10,
-                time: "10min",
-                comment: "very Nice",
-                like: "20",
-                commentNumber: "5",
-                hasStory: false,
-              
-            },
-            {
-                id: '2',
-                title: 'david maoven',
-                image: IMAGES.profilepic11,
-                time: "5min",
-                comment: "Very Very good ",
-                like: "20",
-                commentNumber: "2",
-                hasStory: true, 
-            },
-        ]
-    },
-    {
-        id: '2',
-        title: 'lily learns',
-        image: IMAGES.storypic2,
-        time: "40min",
-        comment: "Yes, Awesome",
-        like: "2",
-        commentNumber: "5",
-        hasStory: false,
-        replies: [
-            {
-                id: '1',
-                title: 'aamir james',
-                image: IMAGES.profilepic12,
-                time: "20min",
-                comment: "Nice",
-                like: "20",
-                commentNumber: "2",
-                hasStory: true,
-
-            },
-            {
-                id: '2',
-                title: 'alex techie',
-                image: IMAGES.profilepic13,
-                time: "20min",
-                comment: "😍❤😘",
-                like: "20",
-                commentNumber: "5",
-                hasStory: false,
-
-            },
-        ]
-        
-    },
-    {
-        id: '3',
-        title: 'mia maven',
-        image: IMAGES.storypic3,
-        time: "15min",
-        comment: "Super",
-        like: "10",
-        commentNumber: "10",
-        hasStory: true,
-       
-    },
-    {
-        id: '4',
-        title: 'sophia james',
-        image: IMAGES.storypic4,
-        time: "19min",
-        comment: "Very Nice",
-        like: "38",
-        commentNumber: "6",
-        hasStory: true,
-    },
-    {
-        id: '5',
-        title: 'deepesh gaur',
-        image: IMAGES.profile2,
-        time: "5min",
-        comment: "Very Very Nice",
-        like: "80",
-        commentNumber: "6",
-        hasStory: false,
-       
-    },
-    {
-        id: '6',
-        title: 'herry moven',
-        image: IMAGES.storypic1,
-        time: "13min",
-        comment: "Good",
-        like: "20",
-        commentNumber: "10",
-        hasStory: true,
-      
-    },
-    {
-        id: '7',
-        title: 'aamir james',
-        image: IMAGES.storypic2,
-        time: "25min",
-        comment: "Awesome",
-        like: "29",
-        commentNumber: "1",
-        hasStory: false,
-        
-    },
-    {
-        id: '8',
-        title: 'david maoven',
-        image: IMAGES.storypic3,
-        time: "7min",
-        comment: "Bad",
-        like: "10",
-        commentNumber: "5",
-        hasStory: true,
-        
-    },
-
-];
+import { useGetCommentByIdQuery } from '../../../features/comments/commentApi';
+import { formatDistanceToNow } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 
-const Item = ({ title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
+const Item = ({ id, postId, title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
 
     const [show, setshow] = React.useState(true);
     const theme = useTheme();
@@ -227,19 +93,7 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
                             </TouchableOpacity>
                             <Text style={[GlobalStyleSheet.textfont,{color:colors.title}]}>{like}</Text>
                            
-                            {replies && replies.length > 0 &&
-                                <View style={{ flexDirection: 'row' }}>
-                                    <Image
-                                        style={[GlobalStyleSheet.image2,{tintColor:colors.title}]}
-                                        source={IMAGES.comment}
-                                    />
-
-                                    <Text style={[GlobalStyleSheet.textfont,{ marginLeft: 8,color:colors.title }]}>{commentNumber}</Text>
-                                </View>
-                            }
-                            <TouchableOpacity>
-                                <Text style={[GlobalStyleSheet.textfont, { color: colors.title, opacity: .4 }]}>Replay</Text>
-                            </TouchableOpacity>
+                           
                         </View>
                     </View>
                     <View>
@@ -259,22 +113,19 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
                             marginLeft: 46
                         }}
                     >
-                        <TouchableOpacity
-                            onPress={() => {
-                                setshow(!show)
-                            }}
-                        >
+                        {/* <TouchableOpacity> */}
                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                                <Text style={[GlobalStyleSheet.textfont, {color:colors.text}]}>See Replay</Text>
-                                {/* <Text style={[GlobalStyleSheet.textfont, { color: COLORS.text }]}>({counter})</Text> */}
-                                <Image
+                                {/* <Text style={[GlobalStyleSheet.textfont, {color:colors.text}]}>Replay</Text>
+                                <Text style={[GlobalStyleSheet.textfont, { color: COLORS.text }]}>{commentNumber}</Text> */}
+                                {/* <Image
                                     style={{ width: 15, height: 15, tintColor: colors.text, transform: [{ rotate: show == true ? '0deg':'-180deg' }], }}
                                     source={IMAGES.downarrow}
-                                />
-                            </View>
-                        </TouchableOpacity>
+                                /> */}
 
-                        <Collapsible collapsed={show}>
+                            </View>
+                        {/* </TouchableOpacity> */}
+
+
                             <View style={{ marginTop: 10,paddingLeft:10 }}>
                                 {replies.map((data:any, index:any) => (
                                     <View style={{ flexDirection: 'row', marginBottom: 10 }} key={index}>
@@ -296,7 +147,7 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
                                                         <View>
                                                             <Image
                                                                 style={{ width: 40, height: 40, borderRadius: 50 }}
-                                                                source={data.image}
+                                                                source={data.user.profilePicture ? { uri: `http://localhost:3000/uploads/${data.user.profilePicture}` } : IMAGES.defaultprofile }
                                                             />
                                                             <Image
                                                                 style={{ width: 48, height: 48, position: 'absolute', bottom: -4, right:-4,resizeMode:'contain' }}
@@ -307,7 +158,7 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
                                                         <View>
                                                             <Image
                                                                 style={{ width: 40, height: 40, borderRadius: 50 }}
-                                                                source={data.image}
+                                                                source={data.user.profilePicture ? { uri: `http://localhost:3000/uploads/${data.user.profilePicture}` } : IMAGES.defaultprofile }
                                                             />
                                                         </View>
                                                 }
@@ -319,23 +170,26 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
                                                 <TouchableOpacity
                                                     onPress={() => navigation.navigate('AnotherProfile')}
                                                 >
-                                                    <Text style={[GlobalStyleSheet.textfont,{ marginBottom: 5,color:colors.title }]}>{data.title}</Text>
+                                                    <Text style={[GlobalStyleSheet.textfont,{ marginBottom: 5,color:colors.title }]}>{data.user.userName}</Text>
                                                 </TouchableOpacity>
                                                 <View style={{ width: 6, height: 6, borderRadius: 100, backgroundColor: colors.placeholder, opacity: .5 }} />
-                                                <Text style={{ ...FONTS.fontSm, ...FONTS.fontMedium, color: colors.text, opacity: .5 }}>{data.time}</Text>
+                                                <Text style={{ ...FONTS.fontSm, ...FONTS.fontMedium, color: colors.text, opacity: .5 }}>{formatDistanceToNow(new Date(data.createdAt), {
+                                                                addSuffix: true,
+                                                                locale: fr,
+                                                              }).replace('environ ', '')}</Text>
                                             </View>
                                             <View>
-                                                <Text style={{ ...FONTS.font, ...FONTS.fontMedium, color: colors.title, marginBottom: 10 }}>{data.comment}</Text>
+                                                <Text style={{ ...FONTS.font, ...FONTS.fontMedium, color: colors.title, marginBottom: 10 }}>{data.content}</Text>
                                             </View>
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                                                 <TouchableOpacity>
                                                     <LikeBtn
-                                                        color={colors.title}
+                                                        color={"colors.title"}
                                                         sizes={'xs'}
                                                     />
                                                 </TouchableOpacity>
                                                
-                                                <Text style={[GlobalStyleSheet.textfont,{fontSize:12,color:colors.title}]}>{data.like}</Text>
+                                                <Text style={[GlobalStyleSheet.textfont,{fontSize:12,color:colors.title}]}>{data._count.like}</Text>
                                             </View>
                                         </View>
                                         <View>
@@ -351,7 +205,6 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
                                     </View>
                                 ))}
                             </View>
-                        </Collapsible>
                     </View>
                 }
             </View>
@@ -359,36 +212,76 @@ const Item = ({ title, image, time, comment, like, commentNumber, replies, sheet
     )
 };
 
-type ReplayCommentsScreenProps = StackScreenProps<RootStackParamList, 'ReplayComments'>;
 
+
+
+type ReplayCommentsScreenProps = StackScreenProps<RootStackParamList, 'ReplayComments'>;
 const ReplayComments = ({ route } : ReplayCommentsScreenProps) => {
-    const { postId } = route.params;
+    
     const theme = useTheme();
     const dispatch = useDispatch();
     const { colors } : {colors : any} = theme;
-    const [parentId, setParentId] = React.useState(null);
-    const [content, setContent] = React.useState("");
+
     const sheetRef = React.useRef<any>(null);
     const navigation = useNavigation<any>();
 
-    const [createComment, { isLoading, isSuccess }] = useCreateCommentMutation();
-    const newComment: CreateCommentRequest  = {content, parentId: parentId ? parseInt(parentId) : null, postId}; 
-     const handleCreateComment = async () => {
-            try
-            {
-                const saveComment = await createComment(newComment).unwrap();
-                dispatch(setLastCreatedComment(saveComment));
+    //####---création d'un commentaire----------
+    //élements à envoyer pour la création d'un commentaire
+    const { postId, parentId} = route.params;
+    const [content, setContent] = React.useState("");
+    const [createComment] = useCreateCommentMutation();
 
-                return true;
-            } catch (err: any) {
-                console.error("Erreur création d'un commentaire :", err?.data ?? err);
-                return false;
-            }
-        };
+    //création d'un nouvel objet commentaire
+    const newComment: CreateCommentRequest  = {content, parentId: parentId ? parentId : null, postId}; 
+    const handleCreateComment = async () => {
+        try
+        {
+            const saveComment = await createComment(newComment).unwrap();
+            // dispatch(setLastCreatedComment(saveComment));
+            setContent(""); 
+            // setTimeout(() => {
+            //     flatListRef.current?.scrollToEnd({ animated: true });
+            // }, 100);
 
-  
+            return true;
+        } catch (err: any) {
+            console.error("Erreur création d'un commentaire :", err?.data ?? err);
+            return false;
+        }
+    };
 
+    //récupération des commentaires et des réponses aux commentaire
+    const { data:comment, isLoading, error } = useGetCommentByIdQuery(parentId, {
+        skip: !parentId, // en'envoie pas de requête si pas de postId
+    });
+    const flatListRef = React.useRef<FlatList<Comment>>(null);
+    
+//    console.log("Commentaires reçus :", comment);
+//     let errorMessage = '';
+//     if (error) {
+//         // RTK Query wrappe les erreurs Axios
+//         const err = error as any; // TypeScript ne connaît pas le type exact
+//         if (err?.originalStatus) {
+//             // Axios error HTTP
+//             errorMessage = err?.data?.message || `Erreur HTTP: ${err.originalStatus}`;
+//         } else if (err?.message) {
+//             // Erreur JS normale
+//             errorMessage = err.message;
+//         } else {
+//             errorMessage = 'Une erreur est survenue';
+//         }
+//     }
 
+//     console.log("erreur ", errorMessage);
+
+    // Scroll quand le nombre de replies change
+    useEffect(() => {
+        if (comment?.replies && comment.replies.length > 0) {
+        flatListRef.current?.scrollToEnd({ animated: true});
+        }
+    }, [comment?.replies?.length]);
+
+ 
 
     return (
         <SafeAreaView
@@ -467,29 +360,35 @@ const ReplayComments = ({ route } : ReplayCommentsScreenProps) => {
             </View>
             <KeyboardAvoidingView
                 style={{flex: 1}}
-                //behavior={Platform.OS === 'ios' ? 'padding' : ''}
+                behavior={Platform.OS === "ios" ? "padding" : "height"} // iOS vs Android
             >
                 <FlatList
+                    ref={flatListRef}
                     showsVerticalScrollIndicator={false}
-                    data={Comment}
+                    data={comment?[comment]:[]} 
                     renderItem={({ item }) => <Item
-                        title={item.title}
-                        image={item.image}
+                        postId={postId}
+                        title={item.user.userName}
+                        image={item.user.profilePicture ? { uri: `http://localhost:3000/uploads/${item.user.profilePicture}` } : IMAGES.defaultprofile  }
                         id={item.id}
-                        time={item.time}
-                        comment={item.comment}
-                        like={item.like}
-                        commentNumber={item.commentNumber}
+                        time={formatDistanceToNow(new Date(item.createdAt), {
+                                                                addSuffix: true,
+                                                                locale: fr,
+                                                              }).replace('environ ', '')}
+                        comment={item.content}
+                        like={item._count.like}
+                        commentNumber={item._count.replies}
                         //counter={item.counter}
                         replies={item.replies}
                         sheetRef={sheetRef}
-                        hasStory={item.hasStory}
+                        hasStory={true}
                         navigation={navigation}
                         theme={theme}
                     
                     />
                     }
-                    keyExtractor={item => item.id}
+                    contentContainerStyle={{ paddingBottom: 50 }} 
+                    keyExtractor={item => item.id.toString()}
                 />
             </KeyboardAvoidingView>
             <ActionSheet2

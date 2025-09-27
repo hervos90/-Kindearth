@@ -23,7 +23,7 @@ const postIdSchema = z.object({
 
 
 
-router.get('/comments/:postId',validationId(postIdSchema), commentController.getCommentsByPost);
+router.get('/comments/post/:postId',validationId(postIdSchema), commentController.getCommentsByPost);
 router.get('/comments/:id', validationId(idSchema), commentController.getCommentById);
 router.put('/comments/:id', validationId(idSchema), commentController.updateComment);
 router.delete('/comments/:id', commentController.deleteComment);
