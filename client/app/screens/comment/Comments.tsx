@@ -9,21 +9,27 @@ import Collapsible from 'react-native-collapsible';
 import LikeBtn from '../../components/likebtn/LikeBtn';
 import { useNavigation } from '@react-navigation/native';
 import ActionSheet2 from '../components/ActionSheet2';
-import { useCreateCommentMutation } from "../../../features/comments/commentApi";
-import { useDispatch } from "react-redux";
+import { useGetCommentsQuery, useCreateCommentMutation } from "../../../features/comments/commentApi";
 import { setLastCreatedComment } from "../../../features/comments/commentSlice";
 import { CreateCommentRequest } from "../../../features/comments/commentTypes";
-import { ca, se } from 'date-fns/locale';
+import { useDispatch } from "react-redux";
+
+
+import { ca, is, se } from 'date-fns/locale';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
-import { useGetCommentsQuery } from '../../../features/comments/commentApi';
-import { formatDistanceToNow } from 'date-fns';
+
+import { formatDistanceToNow, set } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
+import { useCreateLikeMutation } from "../../../features/likes/likeApi";
+import { Like } from "../../../features/likes/likeTypes";
 
-const Item = ({ id, postId, title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
+const Item = ({ handleCreateLike, setIsLike, islike, id, postId, title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
 
     const [show, setshow] = React.useState(true);
+
+
     const theme = useTheme();
 
     const { colors } : {colors : any} = theme;
@@ -85,9 +91,14 @@ const Item = ({ id, postId, title, image, time, comment, like, commentNumber, re
                             <Text style={{ ...FONTS.font, ...FONTS.fontMedium, color: colors.title, marginBottom: 10 }}>{comment}</Text>
                         </View>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                            <TouchableOpacity>
+                            <TouchableOpacity
+                            >
                                 <LikeBtn
                                     color={colors.title}
+                                  isLike={islike == undefined ? false : islike}
+                                    onPress={() => {
+                                        handleCreateLike(id, islike == undefined ? false : islike);
+                                    }}
                                     sizes={'xm'}
                                 />
                             </TouchableOpacity>
@@ -238,7 +249,7 @@ const Comments = ({ route } : CommentScreenProps) => {
     const sheetRef = React.useRef<any>(null);
     const navigation = useNavigation<any>();
 
-    //####---création d'un commentaire----------
+//--------------création d'un commentaire---------------------
     //élements à envoyer pour la création d'un commentaire
     const { postId } = route.params;
     const [parentId, setParentId] = React.useState(null);
@@ -246,7 +257,7 @@ const Comments = ({ route } : CommentScreenProps) => {
     const [createComment] = useCreateCommentMutation();
 
     //création d'un nouvel objet commentaire
-    const newComment: CreateCommentRequest  = {content, parentId: parentId ? parseInt(parentId) : null, postId}; 
+    const newComment: CreateCommentRequest  = {content, parentId: null, postId}; 
     const handleCreateComment = async () => {
         try
         {
@@ -267,7 +278,30 @@ const Comments = ({ route } : CommentScreenProps) => {
         skip: !postId, // en'envoie pas de requête si pas de postId
     });
     
-   
+//--------------fin création d'un commentaire---------------------
+
+//--------------gestion des likes---------------------
+    const [isLike, setIsLike] = React.useState(false);
+    const [isReplay, seIsReplay] = React.useState(false);
+    const [createLike] = useCreateLikeMutation();
+    //création d'un nouvel objet commentaire
+
+    //création d'un nouvel objet commentaire
+ 
+    const handleCreateLike = async (commentId:number, isLike:boolean) => {
+        try
+        {
+            console.log("test commentaire ", commentId);
+            const saveLike = await createLike({commentId, isLike:!isLike, isReplay:false, postId, isPost:false, isComment:true}).unwrap();
+
+            return true;
+        } catch (err: any) {
+            console.error("Erreur création d'un commentaire :", err?.data ?? err);
+            return false;
+        }
+    };
+//--------------fin gestion des likes---------------------
+
     let errorMessage = '';
 
     if (error) {
@@ -388,6 +422,7 @@ const Comments = ({ route } : CommentScreenProps) => {
                                                               }).replace('environ ', '')}
                         comment={item.content}
                         like={item._count.like}
+                        islike={item.isLike}
                         commentNumber={item._count.replies}
                         //counter={item.counter}
                         replies={item.replies}
@@ -395,7 +430,8 @@ const Comments = ({ route } : CommentScreenProps) => {
                         hasStory={true}
                         navigation={navigation}
                         theme={theme}
-                    
+                        handleCreateLike={handleCreateLike}
+                        setIsLike={setIsLike}
                     />
                     }
                     keyExtractor={item => item.id.toString()}

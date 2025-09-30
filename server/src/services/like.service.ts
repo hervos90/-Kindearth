@@ -9,6 +9,12 @@ export class LikeService implements ILikeService {
 
   getLikeById = async (id: number) => 
     this.likeRepository.findById(id);
+
+  getLikeByPostIdAndUserId = async (postId: number, userId: number) => 
+    this.likeRepository.findByPostIdAndUserId(postId, userId);
+
+  getLikeByCommentIdAndUserId = async (commentId: number, userId: number) => 
+    this.likeRepository.findByCommentIdAndUserId(commentId, userId);
    
   createLike = async (data: LikeDTO) =>
     this.likeRepository.create(data)
@@ -21,6 +27,12 @@ export class LikeService implements ILikeService {
    
   deleteLike = async (id: number) => 
     this.likeRepository.delete(id);
+
+   deleteLikeByCommentIdAndUserId = async (commentId: number, userId: number) => 
+    this.likeRepository.deleteByCommentIdAndUserId(commentId, userId);
+
+   deleteLikeByPostIdAndUserId = async (postId: number, userId: number) => 
+    this.likeRepository.deleteByPostIdAndUserId(postId, userId);
 
 }
    

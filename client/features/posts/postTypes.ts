@@ -23,12 +23,12 @@ interface Count {
   like: number;
 }
 
-
 export interface getPost {
   id:number;
   content: string;
   backgroundColor:string;
   mode:string;
+  isLike:boolean;
   postType:string;
   userName:string;
   profileimage:string;

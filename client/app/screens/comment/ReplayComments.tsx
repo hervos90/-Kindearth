@@ -13,7 +13,7 @@ import { useCreateCommentMutation } from "../../../features/comments/commentApi"
 import { useDispatch } from "react-redux";
 import { setLastCreatedComment } from "../../../features/comments/commentSlice";
 import { CreateCommentRequest, Comment} from "../../../features/comments/commentTypes";
-import { ca, se } from 'date-fns/locale';
+import { ca, is, se } from 'date-fns/locale';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
 import { useGetCommentByIdQuery } from '../../../features/comments/commentApi';
@@ -21,7 +21,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
 
-const Item = ({ id, postId, title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
+const Item = ({ id, postId, islike, title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
 
     const [show, setshow] = React.useState(true);
     const theme = useTheme();
@@ -88,6 +88,7 @@ const Item = ({ id, postId, title, image, time, comment, like, commentNumber, re
                             <TouchableOpacity>
                                 <LikeBtn
                                     color={colors.title}
+                                    islike={islike}
                                     sizes={'xm'}
                                 />
                             </TouchableOpacity>
@@ -184,7 +185,7 @@ const Item = ({ id, postId, title, image, time, comment, like, commentNumber, re
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                                                 <TouchableOpacity>
                                                     <LikeBtn
-                                                        color={"colors.title"}
+                                                        color={colors.title}
                                                         sizes={'xs'}
                                                     />
                                                 </TouchableOpacity>
@@ -377,6 +378,7 @@ const ReplayComments = ({ route } : ReplayCommentsScreenProps) => {
                                                               }).replace('environ ', '')}
                         comment={item.content}
                         like={item._count.like}
+                        islike={item.isLike}
                         commentNumber={item._count.replies}
                         //counter={item.counter}
                         replies={item.replies}

@@ -33,12 +33,60 @@ export const getLikeById = async (req: Request, res: Response) => {
 }
 
 
-export const createLike = async (  req: Request<{}, {}, LikeDTO>, // Ici on typpe req.body
-  res: Response) => {
+export const createLike = async (req: Request, res: Response) => {
   try {
-    const validatedData = like.parse(req.body);
-    const newType  = await likeService.createLike(validatedData);
-    res.status(201).json(newType);
+
+       if (!req.body) {
+          return res.status(400).json({ error: "req.body is undefined" });
+        }
+
+          // Récupère les infos du post
+          const { postId, commentId, isLike, isPost, isComment } = req.body;
+          
+          const likeData = {
+          commentId,
+          postId,
+          userId: 39, // à adapter selon l'utilisateur connecté
+          isLike:true,
+        };
+    
+    // const validatedData = like.parse(req.body);
+
+    //si c'est un like de post
+    if(isPost)
+    {
+        const existData = await likeService.getLikeByPostIdAndUserId(postId, 39);
+        if(existData)
+        {
+            const newType  = await likeService.deleteLikeByPostIdAndUserId(postId, 39);
+            res.status(201).json(newType);
+        }
+        else
+        {
+            const newType  = await likeService.createLike(likeData);
+            res.status(201).json(newType);
+        }
+    }
+    //si c'est un like de commmentaire
+    if(isComment)
+    {
+      
+        const existData = await likeService.getLikeByCommentIdAndUserId(commentId, 39);
+
+        
+        if(existData)
+        {        console.log('suppression  ');
+            const newType  = await likeService.deleteLikeByCommentIdAndUserId(commentId, 39);
+            res.status(201).json(newType);
+        }
+        else
+        {
+          console.log("ceci prouve que ça marche");
+            const newType  = await likeService.createLike(likeData);
+            res.status(201).json(newType);
+        }
+    }
+
   } catch (error: any) {
     if (error.statusCode === 400) {
       res.status(400).json({ error: error.message });

@@ -1,12 +1,18 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Pressable, StyleSheet,Image } from 'react-native';
 import { IMAGES } from '../../constants/theme';
 import Animated, { Extrapolate, interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
+type LikeBtnProps = {
+  color?: string;
+  sizes?: "xs" | "xm" | "sm" | "lg";
+  isLike?: boolean; // 0 ou 1
+  onPress?: () => void; // callback parent
+};
 
-const LikeBtn = ({ color, sizes } : any) => {
+const LikeBtn = ({ color, sizes, isLike, onPress } : LikeBtnProps) => {
 
-    const liked = useSharedValue(0);
+    const liked = useSharedValue(isLike ? 1 : 0);
     const outlineStyle = useAnimatedStyle(() => {
         return {
           transform: [
@@ -27,8 +33,18 @@ const LikeBtn = ({ color, sizes } : any) => {
     });
 
     const handleLike = () => {
-        liked.value = withSpring(liked.value ? 0 : 1)
+        
+        liked.value = withSpring(liked.value ? 0 : 1);  
+        requestAnimationFrame(() => {
+            onPress?.();
+        });
     }
+
+    // synchronise quand la prop change
+    useEffect(() => {
+        console.log("test YYYY",isLike);
+        liked.value = isLike ? 1 : 0;
+    }, [isLike]);
 
     return (
         <Pressable

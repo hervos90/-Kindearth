@@ -1,6 +1,7 @@
 import prisma from '../database/prisma';
 import { Comment } from '../generated/prisma';
 import { CommentDTO } from '../dtos/comment.dto';
+import { user } from '../dtos/user.dto';
 
 
 export class CommentRepository {
@@ -14,6 +15,10 @@ export class CommentRepository {
           include: {
             user: {
               select: { userName: true, profilePicture: true},
+            },
+            like: {
+              where: { userId:39 },          // filtre les likes de CE user
+              select: { isLike: true },
             },
             _count: {
               select: {
@@ -47,6 +52,10 @@ export class CommentRepository {
             user: {
               select: { userName: true, profilePicture: true},
             },
+            like: {
+              where: { userId:39 },          // filtre les likes de CE user
+              select: { isLike: true },
+            },
             _count: {
               select: {
                 like: true,
@@ -56,6 +65,10 @@ export class CommentRepository {
         },
         user: {
           select: { userName: true, profilePicture: true},
+        },
+        like: {
+          where: { userId:39 },          // filtre les likes de CE user
+          select: { isLike: true },
         },
         _count: {
           select: {
