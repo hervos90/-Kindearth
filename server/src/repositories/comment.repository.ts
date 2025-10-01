@@ -30,6 +30,10 @@ export class CommentRepository {
         user: {
           select: { userName: true, profilePicture: true},
         },
+        like: {
+          where: { userId:39 },          // filtre les likes de CE user
+          select: { isLike: true },
+        },
         _count: {
           select: {
             like: true,
@@ -67,7 +71,7 @@ export class CommentRepository {
           select: { userName: true, profilePicture: true},
         },
         like: {
-          where: { userId:39 },          // filtre les likes de CE user
+          // where: { userId:39 },          // filtre les likes de CE user
           select: { isLike: true },
         },
         _count: {

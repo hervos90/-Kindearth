@@ -12,21 +12,19 @@ import ImageResizer from '@bam.tech/react-native-image-resizer';
 import FastImage from '@d11/react-native-fast-image';
 import { red } from 'react-native-reanimated/lib/typescript/Colors';
 
-const PostCard = ({ postId, name, profileimage, date, postimage, like, comment, posttitle, posttag, sheetRef, optionSheet, hasStory, reelsvideo, caption, background, visibleBoxes } : any) => {
+import { useCreateLikeMutation } from "../../features/likes/likeApi";
+import { Like } from "../../features/likes/likeTypes";
+
+
+const PostCard = ({ postId, isLike, name, profileimage, date, postimage, like, comment, posttitle, posttag, sheetRef, optionSheet, hasStory, reelsvideo, caption, background, visibleBoxes } : any) => {
 
     const navigation = useNavigation<any>();
-
     const theme = useTheme();
     const { colors } : {colors : any} = theme;
-
     const [isShow, setIsShow] = useState(false);
-
     const [show, setshow] = React.useState(true);
-
     const [mute, setmute] = React.useState(false);
-
     const { width: screenWidth } = Dimensions.get("window");
-
     //permet de redimensionner les images pour ne pas dépasser une certaine taille (ici 800px de large max)
     const [imageHeight, setImageHeight] = useState(200); // hauteur par défaut
     //permet de savoir si l'image est prête
@@ -45,6 +43,30 @@ const PostCard = ({ postId, name, profileimage, date, postimage, like, comment, 
             );
         }
     }, [postimage]);
+
+
+  //--------------debutgestion des likes---------------------
+        // const [isLike, setIsLike] = React.useState(false);
+        const [isReplay, seIsReplay] = React.useState(false);
+        //appel de la methode Api de création d'un nouveau like
+        const [createLike] = useCreateLikeMutation();
+    
+        //création d'un nouveau like
+        const handleCreateLike = async (postId:number, isLike:boolean) => {
+            try
+            {
+                console.log("islike à envoyer ", isLike);
+                
+                console.log("test commentaire ", postId);
+                const saveLike = await createLike({isLike:!isLike, postId:postId, isPost:true}).unwrap();
+                console.log("retour  ", postId);
+                return true;
+            } catch (err: any) {
+                console.error("Erreur création d'un commentaire :", err?.data ?? err);
+                return false;
+            }
+        };
+    //--------------fin gestion des likes---------------------
 
     return (
         <View style={{ borderBottomWidth: 1, borderBottomColor: colors.border}}>
@@ -232,7 +254,11 @@ const PostCard = ({ postId, name, profileimage, date, postimage, like, comment, 
                             <TouchableOpacity>
                                 <LikeBtn
                                     color={colors.title}
-                                    sizes={'sm'}
+                                    isLike={isLike}
+                                    onPress={() => {
+                                        handleCreateLike(postId, isLike);
+                                    }}
+                                    sizes={'xm'}
                                 />
                             </TouchableOpacity>
                             <TouchableOpacity

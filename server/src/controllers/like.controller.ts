@@ -35,7 +35,7 @@ export const getLikeById = async (req: Request, res: Response) => {
 
 export const createLike = async (req: Request, res: Response) => {
   try {
-
+        
        if (!req.body) {
           return res.status(400).json({ error: "req.body is undefined" });
         }
@@ -43,18 +43,20 @@ export const createLike = async (req: Request, res: Response) => {
           // Récupère les infos du post
           const { postId, commentId, isLike, isPost, isComment } = req.body;
           
-          const likeData = {
-          commentId,
-          postId,
-          userId: 39, // à adapter selon l'utilisateur connecté
-          isLike:true,
-        };
-    
+         
+    console.log(req.body);
     // const validatedData = like.parse(req.body);
 
     //si c'est un like de post
     if(isPost)
     {
+        const likeData = {
+            commentId:null,
+            postId,
+            userId: 39, // à adapter selon l'utilisateur connecté
+            isLike:true,
+        };
+
         const existData = await likeService.getLikeByPostIdAndUserId(postId, 39);
         if(existData)
         {
@@ -70,7 +72,12 @@ export const createLike = async (req: Request, res: Response) => {
     //si c'est un like de commmentaire
     if(isComment)
     {
-      
+        const likeData = {
+            commentId,
+            postId:null,
+            userId: 39, // à adapter selon l'utilisateur connecté
+            isLike:true,
+        };
         const existData = await likeService.getLikeByCommentIdAndUserId(commentId, 39);
 
         

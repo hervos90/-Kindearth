@@ -10,7 +10,7 @@ export const getPosts = async (req: Request, res: Response) => {
   try {
     // console.log("posts");
     const posts = await postService.getAllPosts();
-    // console.log(posts);
+    console.log(posts);
     res.json(posts);
   } catch (error: any) {
     if (error.statusCode === 400) {

@@ -9,19 +9,16 @@ import Collapsible from 'react-native-collapsible';
 import LikeBtn from '../../components/likebtn/LikeBtn';
 import { useNavigation } from '@react-navigation/native';
 import ActionSheet2 from '../components/ActionSheet2';
-import { useGetCommentsQuery, useCreateCommentMutation } from "../../../features/comments/commentApi";
-import { setLastCreatedComment } from "../../../features/comments/commentSlice";
-import { CreateCommentRequest } from "../../../features/comments/commentTypes";
+
 import { useDispatch } from "react-redux";
-
-
 import { ca, is, se } from 'date-fns/locale';
 import { StackScreenProps } from '@react-navigation/stack';
 import { RootStackParamList } from '../../Navigations/RootStackParamList';
-
 import { formatDistanceToNow, set } from 'date-fns';
 import { fr } from 'date-fns/locale';
-
+import { useGetCommentsQuery, useCreateCommentMutation } from "../../../features/comments/commentApi";
+import { setLastCreatedComment } from "../../../features/comments/commentSlice";
+import { CreateCommentRequest } from "../../../features/comments/commentTypes";
 import { useCreateLikeMutation } from "../../../features/likes/likeApi";
 import { Like } from "../../../features/likes/likeTypes";
 
@@ -95,9 +92,9 @@ const Item = ({ handleCreateLike, setIsLike, islike, id, postId, title, image, t
                             >
                                 <LikeBtn
                                     color={colors.title}
-                                  isLike={islike == undefined ? false : islike}
+                                    isLike={islike}
                                     onPress={() => {
-                                        handleCreateLike(id, islike == undefined ? false : islike);
+                                        handleCreateLike(id, islike);
                                     }}
                                     sizes={'xm'}
                                 />
@@ -277,8 +274,8 @@ const Comments = ({ route } : CommentScreenProps) => {
     const { data:Comment, isLoading, error } = useGetCommentsQuery(postId, {
         skip: !postId, // en'envoie pas de requête si pas de postId
     });
-    
 //--------------fin création d'un commentaire---------------------
+
 
 //--------------gestion des likes---------------------
     const [isLike, setIsLike] = React.useState(false);
@@ -302,30 +299,33 @@ const Comments = ({ route } : CommentScreenProps) => {
     };
 //--------------fin gestion des likes---------------------
 
-    let errorMessage = '';
 
-    if (error) {
-        // RTK Query wrappe les erreurs Axios
-        const err = error as any; // TypeScript ne connaît pas le type exact
-        if (err?.originalStatus) {
-            // Axios error HTTP
-            errorMessage = err?.data?.message || `Erreur HTTP: ${err.originalStatus}`;
-        } else if (err?.message) {
-            // Erreur JS normale
-            errorMessage = err.message;
-        } else {
-            errorMessage = 'Une erreur est survenue';
-        }
-    }
 
-    console.log("erreur ", errorMessage);
+    // let errorMessage = '';
 
-    // //récupération des commentaires et des réponses aux commentaire
-    useEffect(() => {
-       if (Comment) {
-    console.log("Commentaires reçus :", Comment);
-  }
-    }, [Comment]);
+    // if (error) {
+    //     // RTK Query wrappe les erreurs Axios
+    //     const err = error as any; // TypeScript ne connaît pas le type exact
+    //     if (err?.originalStatus) {
+    //         // Axios error HTTP
+    //         errorMessage = err?.data?.message || `Erreur HTTP: ${err.originalStatus}`;
+    //     } else if (err?.message) {
+    //         // Erreur JS normale
+    //         errorMessage = err.message;
+    //     } else {
+    //         errorMessage = 'Une erreur est survenue';
+    //     }
+    // }
+
+    // console.log("erreur ", errorMessage);
+
+
+    //récupération des commentaires et des réponses aux commentaire
+//     useEffect(() => {
+//        if (Comment) {
+//     console.log("Commentaires reçus :", Comment);
+//   }
+//     }, [Comment]);
 
  
 
@@ -422,7 +422,8 @@ const Comments = ({ route } : CommentScreenProps) => {
                                                               }).replace('environ ', '')}
                         comment={item.content}
                         like={item._count.like}
-                        islike={item.isLike}
+                        islike={item.like.length > 0 ? item.like[0].isLike : false}
+                        setIsLike={setIsLike}
                         commentNumber={item._count.replies}
                         //counter={item.counter}
                         replies={item.replies}
@@ -430,8 +431,7 @@ const Comments = ({ route } : CommentScreenProps) => {
                         hasStory={true}
                         navigation={navigation}
                         theme={theme}
-                        handleCreateLike={handleCreateLike}
-                        setIsLike={setIsLike}
+                        handleCreateLike={handleCreateLike} 
                     />
                     }
                     keyExtractor={item => item.id.toString()}

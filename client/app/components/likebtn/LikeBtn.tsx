@@ -13,6 +13,7 @@ type LikeBtnProps = {
 const LikeBtn = ({ color, sizes, isLike, onPress } : LikeBtnProps) => {
 
     const liked = useSharedValue(isLike ? 1 : 0);
+
     const outlineStyle = useAnimatedStyle(() => {
         return {
           transform: [
@@ -35,6 +36,8 @@ const LikeBtn = ({ color, sizes, isLike, onPress } : LikeBtnProps) => {
     const handleLike = () => {
         
         liked.value = withSpring(liked.value ? 0 : 1);  
+        // if(onPress)
+        // onPress()
         requestAnimationFrame(() => {
             onPress?.();
         });

@@ -19,7 +19,8 @@ export const likeApi = createApi({
             data: { postId, commentId, isLike,  isPost, isComment},
         }),
         //Optimistic update
-        async onQueryStarted({ postId, commentId, isLike, isPost, isComment, isReplay}, { dispatch, queryFulfilled }) {
+        async onQueryStarted({ postId, parentId, commentId, isLike, isPost, isComment, isReplay}, { dispatch, queryFulfilled }) {
+            
             if(isPost)
             {
                 const patchPosts = dispatch(
@@ -27,9 +28,12 @@ export const likeApi = createApi({
                         const post = draft.find(p => p.id === postId);
                         if (post)
                         {
-                            post.isLike = isLike
                             if(isLike) post._count.like += 1; 
                             else post._count.like -= 1;
+                            if (post.like.length > 0) post.like[0].isLike = isLike
+                            else post.like.push({isLike:isLike})
+
+                            
                         } 
                     })
                 );
@@ -43,17 +47,18 @@ export const likeApi = createApi({
             }
 
 
-            if(isComment && postId)
+            if(isComment && postId && !isReplay)
             {
-                    // Remplacer le commentaire temporaire par celui renvoyé par le serveur
+                // Remplacer le commentaire temporaire par celui renvoyé par le serveur
                 const patchComments = dispatch(
                     commentApi.util.updateQueryData("getComments", postId, (draft: Comment[]) => {
                         const comment = draft.find(c => c.id === commentId);
                         if (comment)
                         {
-                            comment.isLike = isLike
                             if(isLike) comment._count.like += 1; 
                             else comment._count.like -= 1;
+                            if (comment.like.length > 0) comment.like[0].isLike = isLike
+                            else comment.like.push({isLike:isLike})
                         } 
                     })
                 );
@@ -69,30 +74,44 @@ export const likeApi = createApi({
             }
 
 
-            if(isReplay && commentId)
+            if(isReplay && parentId)
             {
                 // Remplacer le commentaire temporaire par celui renvoyé par le serveur
                 const patchComments = dispatch(
-                    commentApi.util.updateQueryData("getCommentById", commentId, (draft: Comment) => {
-                        const index = draft.replies?.findIndex(c => c.id === commentId)
-                        if (index !== -1 && index !== undefined  && draft.replies)
+                    commentApi.util.updateQueryData("getCommentById", parentId, (draft: Comment) => {
+                        if (draft.id === commentId) {
+                            // draft.like[0].isLike = isLike;
+                            if (isLike)  draft._count.like += 1;
+                            else draft._count.like -= 1;
+                            if (draft.like.length > 0) draft.like[0].isLike = isLike
+                            else draft.like.push({isLike:isLike});
+
+                        }
+                        else
                         {
-                            draft.replies[index].isLike = isLike
-                            if(isLike) draft.replies[index]._count.like += 1; 
-                            else draft.replies[index]._count.like -= 1;
+                            const index = draft.replies?.findIndex(c => c.id === commentId)
+                            if (index !== -1 && index !== undefined  && draft.replies)
+                            {
+                                if(isLike) draft.replies[index]._count.like += 1; 
+                                else draft.replies[index]._count.like -= 1;
+
+                                if (draft.replies[index].like.length > 0) draft.replies[index].like[0].isLike = isLike
+                                else draft.replies[index].like.push({isLike: isLike})
+
+                            }
                         }
                     })
                 );
 
-                    const patchComments1 = dispatch(
-                    commentApi.util.updateQueryData("getCommentById", commentId, (draft: Comment) => {
-                        if (draft.id === commentId) {
-                            draft.isLike = isLike;
-                            if (isLike)  draft._count.like += 1;
-                            else draft._count.like -= 1;
-                        }
-                    })
-                );
+                // const patchComments1 = dispatch(
+                //     commentApi.util.updateQueryData("getCommentById", commentId, (draft: Comment) => {
+                //         if (draft.id === commentId) {
+                //             draft.isLike = isLike;
+                //             if (isLike)  draft._count.like += 1;
+                //             else draft._count.like -= 1;
+                //         }
+                //     })
+                // );
 
 
                 try
@@ -100,7 +119,7 @@ export const likeApi = createApi({
                     const { data: newPost} = await queryFulfilled;
                 } catch {
                     patchComments.undo();
-                    patchComments1.undo();
+                    // patchComments1.undo();
                 }
             }
         },

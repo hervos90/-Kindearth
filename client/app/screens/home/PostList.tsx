@@ -17,6 +17,7 @@ const PostList = (props: any, ref: any) => {
   const [loadingMore, setLoadingMore] = useState(false);
 
   const { data: ListPost, isLoading } = useGetPostsQuery();
+  console.log(ListPost)
   const PostSkeleton = () => {
   return (
     <SkeletonPlaceholder
@@ -113,8 +114,8 @@ const PostSkeletonSroll = () => {
               postId={item.id}
               name={item.author.userName}
               profileimage={
-                item.profileimage
-                  ? { uri: `http://localhost:3000/uploads/${item.profileimage}` }
+                item.author.profilePicture
+                  ? { uri: `http://localhost:3000/uploads/${item.author.profilePicture}` }
                   : IMAGES.defaultprofile
               }
               date={formatDistanceToNow(new Date(item.createdAt), {
@@ -127,6 +128,7 @@ const PostSkeletonSroll = () => {
                   : []
               }
               like={item._count.like}
+              isLike={item.like.length > 0 ? item.like[0].isLike : false}
               comment={item._count.comment}
               posttitle={item.content}
               posttag="#Nature #Photography #Ballon"

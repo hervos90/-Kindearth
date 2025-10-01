@@ -11,6 +11,11 @@ export interface newPost {
 interface Author {
   id: number;
   userName: string;
+  profilePicture: string;
+}
+
+interface Like {
+  isLike: boolean;
 }
 
 
@@ -28,13 +33,11 @@ export interface getPost {
   content: string;
   backgroundColor:string;
   mode:string;
-  isLike:boolean;
   postType:string;
-  userName:string;
-  profileimage:string;
   createdAt:string;
   postimage:string;
-  like:number;
+  like:Like[];
+  isLike:boolean;
   comment:number;
   posttitle:string;
   posttag:string;

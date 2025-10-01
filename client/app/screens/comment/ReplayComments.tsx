@@ -19,9 +19,11 @@ import { RootStackParamList } from '../../Navigations/RootStackParamList';
 import { useGetCommentByIdQuery } from '../../../features/comments/commentApi';
 import { formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import { useCreateLikeMutation } from "../../../features/likes/likeApi";
+import { Like } from "../../../features/likes/likeTypes";
 
 
-const Item = ({ id, postId, islike, title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
+const Item = ({  handleCreateLike, setIsLike, islike, id, postId, title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
 
     const [show, setshow] = React.useState(true);
     const theme = useTheme();
@@ -88,7 +90,10 @@ const Item = ({ id, postId, islike, title, image, time, comment, like, commentNu
                             <TouchableOpacity>
                                 <LikeBtn
                                     color={colors.title}
-                                    islike={islike}
+                                    isLike={islike}
+                                    onPress={() => {
+                                        handleCreateLike(id, islike);
+                                    }}
                                     sizes={'xm'}
                                 />
                             </TouchableOpacity>
@@ -184,9 +189,13 @@ const Item = ({ id, postId, islike, title, image, time, comment, like, commentNu
                                             </View>
                                             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }}>
                                                 <TouchableOpacity>
-                                                    <LikeBtn
+                                                   <LikeBtn
                                                         color={colors.title}
-                                                        sizes={'xs'}
+                                                        isLike={data.like.length > 0 ? data.like[0].isLike : false}
+                                                        onPress={() => {
+                                                            handleCreateLike(data.id, data.like.length > 0 ? data.like[0].isLike : false);
+                                                        }}
+                                                        sizes={'xm'}
                                                     />
                                                 </TouchableOpacity>
                                                
@@ -226,7 +235,8 @@ const ReplayComments = ({ route } : ReplayCommentsScreenProps) => {
     const sheetRef = React.useRef<any>(null);
     const navigation = useNavigation<any>();
 
-    //####---création d'un commentaire----------
+
+    //--------------création d'un commentaire---------------------
     //élements à envoyer pour la création d'un commentaire
     const { postId, parentId} = route.params;
     const [content, setContent] = React.useState("");
@@ -238,12 +248,7 @@ const ReplayComments = ({ route } : ReplayCommentsScreenProps) => {
         try
         {
             const saveComment = await createComment(newComment).unwrap();
-            // dispatch(setLastCreatedComment(saveComment));
             setContent(""); 
-            // setTimeout(() => {
-            //     flatListRef.current?.scrollToEnd({ animated: true });
-            // }, 100);
-
             return true;
         } catch (err: any) {
             console.error("Erreur création d'un commentaire :", err?.data ?? err);
@@ -255,25 +260,35 @@ const ReplayComments = ({ route } : ReplayCommentsScreenProps) => {
     const { data:comment, isLoading, error } = useGetCommentByIdQuery(parentId, {
         skip: !parentId, // en'envoie pas de requête si pas de postId
     });
+    // definition d'un referentiel de flatlist pour le scroll
     const flatListRef = React.useRef<FlatList<Comment>>(null);
-    
-//    console.log("Commentaires reçus :", comment);
-//     let errorMessage = '';
-//     if (error) {
-//         // RTK Query wrappe les erreurs Axios
-//         const err = error as any; // TypeScript ne connaît pas le type exact
-//         if (err?.originalStatus) {
-//             // Axios error HTTP
-//             errorMessage = err?.data?.message || `Erreur HTTP: ${err.originalStatus}`;
-//         } else if (err?.message) {
-//             // Erreur JS normale
-//             errorMessage = err.message;
-//         } else {
-//             errorMessage = 'Une erreur est survenue';
-//         }
-//     }
+    //--------------fin création d'un commentaire---------------------
 
-//     console.log("erreur ", errorMessage);
+
+    //--------------debutgestion des likes---------------------
+        const [isLike, setIsLike] = React.useState(false);
+        const [isReplay, seIsReplay] = React.useState(false);
+        //appel de la methode Api de création d'un nouveau like
+        const [createLike] = useCreateLikeMutation();
+    
+        //création d'un nouveau like
+        const handleCreateLike = async (commentId:number, isLike:boolean) => {
+            try
+            {
+                console.log("islike à envoyer ", isLike);
+                
+                console.log("test commentaire ", commentId);
+                const saveLike = await createLike({commentId, parentId:parentId, isLike:!isLike, isReplay:true, postId, isPost:false, isComment:true}).unwrap();
+                console.log("retour  ", commentId);
+                return true;
+            } catch (err: any) {
+                console.error("Erreur création d'un commentaire :", err?.data ?? err);
+                return false;
+            }
+        };
+    //--------------fin gestion des likes---------------------
+    
+
 
     // Scroll quand le nombre de replies change
     useEffect(() => {
@@ -378,7 +393,7 @@ const ReplayComments = ({ route } : ReplayCommentsScreenProps) => {
                                                               }).replace('environ ', '')}
                         comment={item.content}
                         like={item._count.like}
-                        islike={item.isLike}
+                        islike={item.like.length > 0 ? item.like[0].isLike : false}
                         commentNumber={item._count.replies}
                         //counter={item.counter}
                         replies={item.replies}
@@ -386,7 +401,7 @@ const ReplayComments = ({ route } : ReplayCommentsScreenProps) => {
                         hasStory={true}
                         navigation={navigation}
                         theme={theme}
-                    
+                        handleCreateLike={handleCreateLike} 
                     />
                     }
                     contentContainerStyle={{ paddingBottom: 50 }} 

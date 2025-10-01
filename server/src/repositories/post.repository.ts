@@ -13,12 +13,19 @@ export class PostRepository {
     return prisma.post.findMany({
       include: {
         author: {
-          select: { userName: true },
+          select: { 
+            userName: true,
+            profilePicture: true
+          },
         },
         media: {
           select: {
             url: true
           }
+        },
+        like: {
+          where: { userId:39 },          // filtre les likes de CE user
+          select: { isLike: true },
         },
         _count: {
           select: {
@@ -31,12 +38,9 @@ export class PostRepository {
         createdAt: 'desc',
       },
     });
-
-
-
   }
 
-   async update(id: number, data: PostDTO): Promise<Post> {
+  async update(id: number, data: PostDTO): Promise<Post> {
     return prisma.post.update({ where: { id }, data });
   }
 

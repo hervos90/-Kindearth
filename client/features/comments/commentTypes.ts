@@ -9,7 +9,7 @@ interface User {
   profilePicture: string;
 }
 
-interface IsLike {
+interface Like {
   isLike: boolean;
 }
 
@@ -23,7 +23,7 @@ interface Replies {
   content: string;
   userId:number;
   user:User;
-  isLike: boolean;
+  like: Like[];
   postId: number;
   parentId: number | null;
   createdAt:string;
@@ -36,7 +36,7 @@ export interface Comment {
   id:number;
   content: string;
   user:User;
-  isLike:boolean;
+  like: Like[];
   postId: number;
   userId:number
   parentId: number | null;
