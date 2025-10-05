@@ -422,7 +422,7 @@ const Comments = ({ route } : CommentScreenProps) => {
                                                               }).replace('environ ', '')}
                         comment={item.content}
                         like={item._count.like}
-                        islike={item.like.length > 0 ? item.like[0].isLike : false}
+                        islike={item.like.length > 0 && item.like[0].isLike ? item.like[0].isLike : false}
                         setIsLike={setIsLike}
                         commentNumber={item._count.replies}
                         //counter={item.counter}

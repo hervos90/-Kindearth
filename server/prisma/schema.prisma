@@ -73,6 +73,8 @@ model User {
   receivedShares    Share[]    @relation("Receiver")   // partages reçus
   sentMessages      Message[]  @relation("SentMessages")
   receivedMessages  Message[]  @relation("ReceivedMessages")
+  dailyMessages     DailyMessage[]
+  dailyMessageRead  DailyMessageRead[]
   createdAt         DateTime   @default(now()) @map("created_at")
   updatedAt         DateTime   @default(now()) @map("updated_at")
 }
@@ -123,10 +125,10 @@ model Post {
 }
 
 enum PostType {
+  CHRISTIAN
   BOOSTER
   EMOTION
   GRATITUDE
-  CHRISTIAN
 }
 
 enum Mode {
@@ -253,4 +255,33 @@ model Message {
   createdAt   DateTime  @default(now())  @map("created_at")
   updatedAt   DateTime  @default(now()) @map("updated_at")  
 }
+
+
+
+model DailyMessage {
+  id          Int       @id @default(autoincrement())
+  userId      Int       @map("user_id")  
+  user        User      @relation(fields: [userId], references: [id])
+  content     String
+  DailyMessageRead DailyMessageRead[]
+  createdAt   DateTime  @default(now())  @map("created_at")
+  updatedAt   DateTime  @default(now()) @map("updated_at")  
+
+  @@map("daily_messages") 
+}
+
+
+model DailyMessageRead {
+  id              Int           @id @default(autoincrement())
+  userId          Int           @map("user_id")  
+  user            User          @relation(fields: [userId], references: [id])
+  dailyMessageId  Int           @map("daily_message_id")
+  dailyMessage    DailyMessage  @relation(fields: [dailyMessageId], references: [id])
+  isRead          Boolean       @default(false)
+  createdAt       DateTime      @default(now())  @map("created_at")
+  updatedAt       DateTime      @default(now()) @map("updated_at")  
+
+  @@map("daily_message_reads")
+}
+
 

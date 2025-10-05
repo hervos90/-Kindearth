@@ -122,7 +122,7 @@ const StoryList = () => {
             }}
             keyExtractor={item => item.id}
             showsHorizontalScrollIndicator={false}
-            style={{ paddingVertical: 10, borderBottomWidth: 1, borderBottomColor:colors.border}}
+            style={{ paddingVertical: 7, borderBottomWidth: 1, borderBottomColor:colors.border}}
         />
     </View>
   )

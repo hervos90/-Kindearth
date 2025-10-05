@@ -108,7 +108,7 @@ const WriteCaption = () => {
                     uncheckedColor="#aaa"
                     // taille du cercle
                 />
-                <Text style={{ marginRight: 15}}>Booster</Text>
+                <Text style={{ marginRight: 15}}>Inspire</Text>
                 <RadioButton.Android
                 value="EMOTION"
                 status={ postType === 'EMOTION' ? 'checked' : 'unchecked' }
@@ -117,7 +117,7 @@ const WriteCaption = () => {
                     uncheckedColor="#aaa"
                     // taille du cercle
                 />
-                <Text style={{ marginRight: 15}}>Emotion</Text>
+                <Text style={{ marginRight: 15}}>Mon défi</Text>
                 <RadioButton.Android
                 value="GRATITUDE"
                 status={ postType === 'GRATITUDE' ? 'checked' : 'unchecked' }
@@ -127,7 +127,7 @@ const WriteCaption = () => {
                     // taille du cercle
                     
                 />
-                <Text style={{ marginRight: 15}}>Gratitude</Text>
+                <Text style={{ marginRight: 15}}>Eloge</Text>
 
           </View>
           <Text style={[GlobalStyleSheet.headerstyle, { ...FONTS.fontMedium, ...FONTS.h5,paddingVertical: 10, paddingLeft: 15, marginBottom: 10, backgroundColor:colors.card,borderBottomColor:colors.border,color:colors.title }]}>Colors</Text>

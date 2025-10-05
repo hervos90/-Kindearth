@@ -92,7 +92,8 @@ export class CommentRepository {
     return prisma.comment.create({
       data,
       include: {
-        user: true,        // inclut les infos de l'auteur
+        user: true,
+        like: true,       // inclut les infos de l'auteur
         _count: {          // pour récupérer le nombre de likes et replies
           select: { like: true, replies: true },
         }    // si tu veux récupérer directement les replies

@@ -49,6 +49,12 @@ const SettingData =[
         text: "Log out",
         navigate: 'Login'
     },
+      {
+        id: "8",
+        image: IMAGES.logout,
+        text: "Dayli Message",
+        navigate: 'DailyMessage'
+    },
 ]
 
 const Settings = ({ navigation }) => {

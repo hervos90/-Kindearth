@@ -47,7 +47,7 @@ export const commentApi = createApi({
                     commentApi.util.updateQueryData("getCommentById", parentId, (draft: Comment) => {
                         draft.replies?.push({
                             id: tempId,
-                            isLike: false,
+                            like: [{isLike: false}],
                             postId,
                             content,
                             parentId,
@@ -100,7 +100,7 @@ export const commentApi = createApi({
                             {
                                 id: tempId,           // number pour correspondre à Comment.id
                                 postId,
-                                isLike: false, // par défaut pas liké
+                                like: [{isLike: false}], // par défaut pas liké
                                 content,
                                 parentId,
                                 userId: 0,                // temporaire, ou ton ID local

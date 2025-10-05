@@ -97,7 +97,7 @@ const PostSkeletonSroll = () => {
   };
 
   return (
-    <View style={{ flex: 1, marginHorizontal: -15}}>
+    <View style={{ }}>
       {(isLoading || visiblePosts.length === 0) && page === 1 ? (
         // Skeletons pour le chargement initial
         <>

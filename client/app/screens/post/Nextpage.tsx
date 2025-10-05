@@ -133,7 +133,7 @@ const Nextpage = ({ route }: NextpageProps) => {
                         uncheckedColor="#aaa"
                         // taille du cercle
                     />
-                    <Text style={{ marginRight: 15}}>Booster</Text>
+                    <Text style={{ marginRight: 15}}>Inspire</Text>
                     <RadioButton.Android
                     value="EMOTION"
                     status={ postType === 'EMOTION' ? 'checked' : 'unchecked' }
@@ -142,7 +142,7 @@ const Nextpage = ({ route }: NextpageProps) => {
                         uncheckedColor="#aaa"
                         // taille du cercle
                     />
-                    <Text style={{ marginRight: 15}}>Emotion</Text>
+                    <Text style={{ marginRight: 15}}>Mon défi</Text>
                     <RadioButton.Android
                     value="GRATITUDE"
                     status={ postType === 'GRATITUDE' ? 'checked' : 'unchecked' }
@@ -152,7 +152,7 @@ const Nextpage = ({ route }: NextpageProps) => {
                         // taille du cercle
                         
                     />
-                    <Text style={{ marginRight: 15}}>Gratitude</Text>
+                    <Text style={{ marginRight: 15}}>Eloge</Text>
     
                 </View>
                 {/* <ScrollView
