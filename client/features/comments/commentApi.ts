@@ -36,6 +36,12 @@ export const commentApi = createApi({
             method: "POST",
             data: { postId, content, parentId },
         }),
+        // invalidatesTags: (result, error, { id }) => [{ type: "Comments", id }],
+        invalidatesTags: (result, error, { postId, parentId }) => {
+            const tags = [{ type: "Comments"  as const, id: `LIST-${postId}` }];
+            if (parentId) tags.push({ type: "Comments"  as const, id: `COMMENT-${parentId}` });
+            return tags;
+        },
         //Optimistic update
         async onQueryStarted({ postId, content, parentId }, { dispatch, queryFulfilled }) {
             

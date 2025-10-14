@@ -53,7 +53,7 @@ const SettingData =[
         id: "8",
         image: IMAGES.logout,
         text: "Dayli Message",
-        navigate: 'DailyMessage'
+        navigate: 'DailyMessageList'
     },
 ]
 

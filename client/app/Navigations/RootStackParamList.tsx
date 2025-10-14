@@ -105,6 +105,7 @@ export type RootStackParamList = {
     Datepicker: undefined;
     Nextpage: { selectedImages: string[] };
     DailyMessage: undefined;
+    DailyMessageList: undefined;
     Music: undefined;
     WriteCaption: undefined;
     CreateStory: undefined;

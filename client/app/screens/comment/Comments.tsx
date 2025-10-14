@@ -25,8 +25,6 @@ import { Like } from "../../../features/likes/likeTypes";
 const Item = ({ handleCreateLike, setIsLike, islike, id, postId, title, image, time, comment, like, commentNumber, replies, sheetRef, hasStory, navigation }: any) => {
 
     const [show, setshow] = React.useState(true);
-
-
     const theme = useTheme();
 
     const { colors } : {colors : any} = theme;
@@ -259,7 +257,7 @@ const Comments = ({ route } : CommentScreenProps) => {
         try
         {
             const saveComment = await createComment(newComment).unwrap();
-            dispatch(setLastCreatedComment(saveComment));
+            // dispatch(setLastCreatedComment(saveComment));
             setContent(""); 
             setParentId(null);
 

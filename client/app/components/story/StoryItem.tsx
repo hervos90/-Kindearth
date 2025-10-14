@@ -1,5 +1,5 @@
 import React from 'react';
-import {TouchableOpacity,Text,Image,View } from 'react-native';
+import {TouchableOpacity,Text,Image,View,StyleSheet, DimensionValue } from 'react-native';
 import { COLORS, FONTS, IMAGES, SIZES } from '../../constants/theme';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
@@ -7,7 +7,6 @@ import { useTheme } from '@react-navigation/native';
 
 
 const StoryItem = ({ title, image, id,storyItem } : any) => {
-
 
     const navigation = useNavigation<any>();
     
@@ -34,29 +33,34 @@ const StoryItem = ({ title, image, id,storyItem } : any) => {
                     {id == "1" ? 
                         <View>
                             <Image
-                                style={{ width: 65, height: 65, borderRadius: 50 }}
+                                style={{ width: 40, height: 40, borderRadius: 50 }}
                                 source={image}
                             />
                         </View>
                         :
-                        <View style={{justifyContent:'center',alignItems:'center'}}>
-                            <Image
-                                style={{ width: 65, height: 65, borderRadius: 50 }}
-                                source={image}
-                            />
-                            <Image
-                                style={{ width: 75, height: 75, position: 'absolute',resizeMode:'contain'}}
-                                source={IMAGES.cricle}
-                            />
+                        <View style={styles.storyRectangle}>
+                            <Image source={ IMAGES.profilepic13} style={styles.storyImage} />
+                                <View style={styles.storyOverlay}>
+                                     <View style={{justifyContent:'center',alignItems:'center'}}>
+                                        <Image
+                                            style={{ width: 35, height: 35, borderRadius: 50 }}
+                                            source={image}
+                                        />
+                                        <Image
+                                            style={{ width: 40, height: 40, position: 'absolute',resizeMode:'contain'}}
+                                            source={IMAGES.cricle}
+                                        />
+                                    </View>
+                            </View>
                         </View>
                     }
                     {id == "1" ?
                         <View>
-                        <TouchableOpacity
-                            onPress={() => navigation.navigate('AddStory')}
-                                style={{position:'absolute',bottom:-4,right:0}}
-                            >
-                            <View style={{ width: 22, height: 22, backgroundColor: theme.dark ? '#112036' :'#fff', alignItems: 'center', justifyContent: 'center', borderRadius: 50 }}>
+                            <TouchableOpacity
+                                onPress={() => navigation.navigate('AddStory')}
+                                    style={{position:'absolute',bottom:-4,right:0}}
+                                >
+                                <View style={{ width: 22, height: 22, backgroundColor: theme.dark ? '#112036' :'#fff', alignItems: 'center', justifyContent: 'center', borderRadius: 50 }}>
                                     <LinearGradient
                                         colors={[ '#40ACEA', '#002B43']}
                                         style={{ width: 20, height: 20, alignItems: 'center', borderRadius: 50, justifyContent: 'center' }}
@@ -78,4 +82,29 @@ const StoryItem = ({ title, image, id,storyItem } : any) => {
     );
 }
 
+const styles = StyleSheet.create({
+   storyRectangle: {
+    width: 70,
+    height: 90,
+    borderRadius: 12,
+    overflow: 'hidden'  as const,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    position: 'relative',
+  },
+   storyOverlay: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    padding: 8,
+    justifyContent:'center',
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    alignItems: 'center',
+  }, 
+  storyImage: {
+    width: '100%' as DimensionValue,
+    height: '100%' as DimensionValue,
+    resizeMode: 'cover' as const,
+  },
+});
 export default StoryItem

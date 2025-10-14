@@ -4,7 +4,7 @@ import authReducer from "../features/auth/authSlice";
 import { postApi } from '../features/posts/postApi';
 import { commentApi } from '../features/comments/commentApi';
 import { likeApi } from '../features/likes/likeApi';
-
+import { dailyMessageApi } from '../features/daily-message/dailyMessageApi';
 
 
 export const store = configureStore({
@@ -14,6 +14,8 @@ export const store = configureStore({
     [postApi.reducerPath]: postApi.reducer,
     [commentApi.reducerPath]: commentApi.reducer,
     [likeApi.reducerPath]: likeApi.reducer,
+    [dailyMessageApi.reducerPath]: dailyMessageApi.reducer,
+    
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
@@ -21,6 +23,7 @@ export const store = configureStore({
       .concat(postApi.middleware)
       .concat(commentApi.middleware)
       .concat(likeApi.middleware)
+      .concat(dailyMessageApi.middleware)
 });
 
 export type RootState = ReturnType<typeof store.getState>;

@@ -87,7 +87,8 @@ import ChatRoomCall from '../screens/chatrooms/ChatRoomCall';
 import ChatRoomCallON from '../screens/chatrooms/ChatRoomCallON';
 import ChatRoomVideoCall from '../screens/chatrooms/ChatRoomVideoCall';
 import ChatRoomVideoCallON from '../screens/chatrooms/ChatRoomVideoCallON';
-import DailyMessage from '../screens/notification/DailyMessage';
+import DailyMessage from '../screens/messages/DailyMessage';
+import DailyMessageList from '../screens/messages/DailyMessageList';
 
 
 const Stack = createStackNavigator<RootStackParamList>();
@@ -196,6 +197,7 @@ const StackNavigator = () => {
                 <Stack.Screen name="AllSong" component={AllSong} />
                 <Stack.Screen name="SavedMusic" component={SavedMusic} />
                 <Stack.Screen name="DailyMessage" component={DailyMessage} />
+                <Stack.Screen name="DailyMessageList" component={DailyMessageList} />
             
             </Stack.Navigator>
         </>

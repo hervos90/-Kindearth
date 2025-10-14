@@ -263,9 +263,10 @@ model DailyMessage {
   userId      Int       @map("user_id")  
   user        User      @relation(fields: [userId], references: [id])
   content     String
+  dateSend    DateTime  @default(now())  @map("date_send")
   DailyMessageRead DailyMessageRead[]
   createdAt   DateTime  @default(now())  @map("created_at")
-  updatedAt   DateTime  @default(now()) @map("updated_at")  
+  updatedAt   DateTime  @default(now())  @map("updated_at")  
 
   @@map("daily_messages") 
 }

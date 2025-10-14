@@ -96,8 +96,12 @@ const HomeScreen = () => {
               indicatorStyle={{ backgroundColor: 'transparent' }}
               style={{
                 elevation: 0,
-                backgroundColor: '#185ac4ff',
-                height: 33,
+                backgroundColor: 'transparent',
+                // backgroundColor: '#185ac4ff',
+                 borderBottomWidth: 1,       // ✅ épaisseur de la bordure
+                 borderBottomColor: '#dbd9d9ff',  // ✅ couleur de la bordure
+                height: 40,
+                // height: 33,
               }}
               contentContainerStyle={{
                 flex: 1,
@@ -114,13 +118,16 @@ const HomeScreen = () => {
                     paddingHorizontal: 20,
                     paddingVertical: 3,
                     borderRadius: 5,
-                    backgroundColor: focused ? 'rgba(5, 24, 56, 0.5)' : 'transparent',
+                    // backgroundColor: focused ? 'rgba(5, 24, 56, 0.5)' : 'transparent',
+                    backgroundColor: focused ? '#cac9c9ff' : 'transparent',
+                    // #185ac4ff
                     // shadowColor: focused ? 'rgba(5, 24, 56, 0.7)' : 'transparent',
                   }}
                 >
                   <Text
                     style={{
-                      color: focused ? 'white' : '#ccccdcff',
+                      // color: focused ? 'white' : '#0b0b0bff',
+                      color: focused ? 'black' : '#acaaaaff',
                       fontWeight: '600',
                       fontSize: 14,
                     }}
